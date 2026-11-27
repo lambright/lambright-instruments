@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synth Kit</title>
+<meta name="description" content="Build a small MIDI synth circuit board (Arduino Nano + 6N138 MIDI input + LM386 speaker amp), with assembly pictures, parts list, wiring list and code, plus a big playable synthesizer in the browser.">
+<style>
+:root{--bg:#0b0c10;--panel:#17191f;--ink:#f1efe8;--dim:#a7a9b2;--acc:#ffb547;--ok:#56e39a;--line:#2c2f38;--red:#ff4a4a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{max-width:1400px;margin:0 auto;padding:14px 16px 4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+header h1{margin:0;font-size:2rem;letter-spacing:.06em}
+header h1 span{color:var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{font:700 1.05rem system-ui;background:#23262f;color:var(--ink);border:2px solid #3a3e4a;border-radius:12px;padding:12px 20px;cursor:pointer;min-height:54px}
+nav button[aria-selected=true]{background:var(--acc);color:#1b1205;border-color:var(--acc)}
+main{max-width:1400px;margin:0 auto;padding:0 16px 60px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card h2{margin:.1em 0 .5em;color:var(--acc);font-size:1.4rem}
+.dim{color:var(--dim)}
+a{color:#7fc4ff}
+button.big{font:700 1.05rem system-ui;background:#2a2e39;color:var(--ink);border:2px solid #444a58;border-radius:12px;padding:12px 18px;cursor:pointer;min-height:54px}
+button.big:hover{background:#353a47}
+
+/* ---------- synth panel ---------- */
+.synth{display:flex;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #000a;margin-top:10px}
+.cheek{width:34px;flex:none;background:repeating-linear-gradient(95deg,#5a2f17 0 6px,#6d3a1d 6px 11px,#4e2813 11px 15px,#733f20 15px 22px);box-shadow:inset -4px 0 8px #0007}
+.cheek.r{box-shadow:inset 4px 0 8px #0007}
+.face{flex:1;min-width:0;background:linear-gradient(#2b2e35,#1d1f25 40%,#22252b);padding:14px 16px 18px;position:relative}
+.face::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff05 0 1px,#0000 1px 3px);pointer-events:none}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:12px;position:relative}
+.brand{font:900 2rem/1 "Arial Black",system-ui;letter-spacing:.12em;color:#eee;text-shadow:0 2px 0 #000}
+.brand small{display:block;font:700 .75rem system-ui;letter-spacing:.3em;color:var(--acc);margin-top:4px}
+.power{display:flex;align-items:center;gap:12px}
+.rocker{width:74px;height:92px;border-radius:12px;background:#111;border:3px solid #444;padding:6px;cursor:pointer;position:relative}
+.rocker i{display:block;height:100%;border-radius:8px;background:linear-gradient(#e33 0 48%,#a11 52%);box-shadow:inset 0 -14px 10px #0006;transition:.12s}
+.rocker[aria-pressed=true] i{background:linear-gradient(#911 0 48%,#f44 52%);box-shadow:inset 0 14px 10px #0006}
+.rocker b{position:absolute;left:0;right:0;text-align:center;font:900 15px system-ui;color:#fff;pointer-events:none}
+.rocker b.t{top:16px}.rocker b.bt{bottom:16px}
+.led{width:22px;height:22px;border-radius:50%;background:#400;border:2px solid #222;box-shadow:inset 0 2px 4px #000}
+.led.on{background:radial-gradient(circle at 40% 35%,#fdd,#f33 45%,#a00);box-shadow:0 0 14px #f33}
+.led.g.on{background:radial-gradient(circle at 40% 35%,#dfd,#3f6 45%,#070);box-shadow:0 0 14px #3f6}
+.midibox{display:flex;align-items:center;gap:10px;background:#0e0f13;border:2px solid #333;border-radius:10px;padding:8px 12px;font:700 .95rem ui-monospace,monospace;color:#9fe;min-height:54px}
+.scope{flex:1;min-width:220px;max-width:420px;height:92px;border-radius:10px;border:3px solid #333;background:#031208;display:block}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font:800 .95rem system-ui;background:#3b3f4a;color:#fff;border:0;border-bottom:4px solid #20232a;border-radius:8px;padding:12px 16px;cursor:pointer;min-height:50px}
+.presets button:active{transform:translateY(2px);border-bottom-width:2px}
+.mods{display:flex;flex-wrap:wrap;gap:12px;position:relative}
+.mod{border:2px solid #474b57;border-radius:12px;padding:8px 10px 10px;background:#ffffff06}
+.mod h3{margin:0 0 6px;font:900 .9rem system-ui;letter-spacing:.25em;color:var(--acc);text-align:center}
+.mod .row{display:flex;gap:8px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+/* knob */
+.knob{width:118px;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:none;outline:none}
+.knob .ring{width:112px;height:112px;position:relative;cursor:ns-resize}
+.knob svg.ticks{position:absolute;inset:0}
+.knob .cap{position:absolute;inset:18px;border-radius:50%;background:repeating-conic-gradient(#1b1b1e 0 6deg,#2c2c31 6deg 12deg);box-shadow:0 6px 10px #000c,inset 0 2px 2px #fff2}
+.knob .cap::after{content:"";position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9dbe0,#8c9098 45%,#4c4f56 100%);box-shadow:inset 0 -2px 4px #0008}
+.knob .ptr{position:absolute;left:50%;top:4px;width:6px;margin-left:-3px;height:30px;border-radius:3px;background:#fff;z-index:2;box-shadow:0 0 6px #fff8}
+.knob.sel .cap{inset:24px}
+.knob .lbl{font:800 .85rem system-ui;letter-spacing:.12em;color:#eee;margin-top:2px;text-align:center}
+.knob .val{font:700 .9rem ui-monospace,monospace;color:#7fe;background:#0b0c0f;border-radius:6px;padding:1px 8px;margin-top:3px;min-width:70px;text-align:center}
+.knob:focus-visible .ring{outline:3px solid var(--acc);border-radius:50%}
+.knob .pos{position:absolute;font:800 11px system-ui;color:#ccc;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
+/* toggle */
+.tog{width:96px;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:#eee;cursor:pointer;padding:0;font:inherit}
+.tog .on,.tog .off{font:800 .8rem system-ui;letter-spacing:.1em;color:#888}
+.tog[aria-pressed=true] .on,.tog[aria-pressed=false] .off{color:#fff}
+.tog .nut{width:58px;height:58px;margin:4px 0;border-radius:50%;background:radial-gradient(circle,#9a9ea6 0 30%,#5b5f66 31% 40%,#c9ccd2 41% 62%,#7b7f86 63%);box-shadow:0 4px 8px #000a;position:relative}
+.tog .lev{position:absolute;left:50%;width:16px;margin-left:-8px;height:44px;border-radius:8px;background:linear-gradient(90deg,#8d9198,#f2f3f5 45%,#7d8188);box-shadow:0 3px 5px #0009;transition:.12s}
+.tog[aria-pressed=true] .lev{bottom:29px}
+.tog[aria-pressed=false] .lev{top:29px}
+.tog .lev::after{content:"";position:absolute;left:-4px;right:-4px;height:18px;border-radius:9px;background:linear-gradient(90deg,#9a9ea5,#fff 45%,#8a8e95)}
+.tog[aria-pressed=true] .lev::after{top:-6px}.tog[aria-pressed=false] .lev::after{bottom:-6px}
+.tog .lbl{font:800 .85rem system-ui;letter-spacing:.12em;margin-top:2px}
+/* keyboard */
+.kbbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px;position:relative}
+.kbbar .oct{font:900 1.2rem ui-monospace,monospace;color:#7fe;background:#0b0c0f;border-radius:8px;padding:10px 14px}
+.kbwrap{overflow-x:auto;background:#0a0a0c;border-radius:12px;padding:10px;position:relative;border-top:6px solid #000}
+.kb{position:relative;height:280px;min-width:980px;touch-action:none;user-select:none}
+.kb .w{position:absolute;top:0;height:100%;background:linear-gradient(#f4f1ea,#fff 85%,#e6e2d8);border:1px solid #777;border-radius:0 0 10px 10px;box-shadow:inset 0 -10px 0 #d9d4c8;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:16px;font:800 16px system-ui;color:#555}
+.kb .w small{font:700 13px ui-monospace,monospace;color:#999;margin-top:4px}
+.kb .b{position:absolute;top:0;height:62%;background:linear-gradient(#333,#0c0c0c 80%,#222);border:1px solid #000;border-radius:0 0 7px 7px;z-index:2;box-shadow:inset 0 -8px 0 #000,2px 3px 4px #0009;display:flex;justify-content:center;align-items:flex-end;padding-bottom:10px;font:700 12px ui-monospace,monospace;color:#888}
+.kb .w.down{background:linear-gradient(#ffd27a,#ffb547);box-shadow:inset 0 -4px 0 #c98a20}
+.kb .b.down{background:linear-gradient(#a26a10,#ffb547);box-shadow:inset 0 -3px 0 #000}
+.help{font-size:1rem}
+.help kbd{background:#2b2e36;border:1px solid #555;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font:700 .95rem ui-monospace,monospace}
+
+/* build / parts / code */
+.step{margin:18px 0}
+.step h3{margin:.2em 0;font-size:1.3rem}
+.step h3 b{display:inline-block;background:var(--acc);color:#1b1205;border-radius:50%;width:38px;height:38px;text-align:center;line-height:38px;margin-right:8px}
+.step svg{width:100%;height:auto;display:block;border-radius:12px;background:#0d0f12}
+.step ul{margin:.4em 0;padding-left:1.3em}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--acc);font-size:.9rem;letter-spacing:.05em}
+.tblwrap{overflow-x:auto}
+pre{background:#07080a;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font:15px/1.4 ui-monospace,Consolas,monospace;color:#d6f5e0;max-height:70vh}
+.note{border-left:5px solid var(--acc);background:#ffb5470f;padding:10px 14px;border-radius:0 10px 10px 0}
+.bandchip{display:inline-block;width:13px;height:18px;vertical-align:middle;border:1px solid #0006;margin-right:1px}
+.recpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.rec{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button.recbtn{font:800 1.2rem system-ui;background:#c62828;border:2px solid #8e1a1a;color:#fff;border-radius:12px;padding:12px 24px;min-height:60px;cursor:pointer}
+button.recbtn.live{background:#ff3b30;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.readout{font:800 1.5rem ui-monospace,monospace;color:var(--ok)}
+.take{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.take audio{flex:1 1 260px;min-width:220px;height:44px}
+.take a{color:#2a1700;background:var(--acc);border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:800;min-height:48px;display:inline-flex;align-items:center}
+.take button{font:700 1rem system-ui;background:#2a2e39;color:var(--ink);border:2px solid #444a58;border-radius:10px;padding:10px 16px;min-height:48px;cursor:pointer}
+.take .nm{color:var(--dim);min-width:170px}
+@media (max-width:640px){header h1{font-size:1.5rem}.knob{width:100px}.knob .ring{width:96px;height:96px}.cheek{width:12px}.face{padding:10px}}
+</style></head>
+<body><!--INSTR-NAV--><style>#inav{font:600 14px system-ui,Segoe UI,Roboto,sans-serif;background:#05060a;border-bottom:1px solid #2a2e3d;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:50}#inav b{color:#9aa3b5;font-weight:600;margin-right:4px}#inav a{color:#eef0f6;text-decoration:none;background:#1b1f2c;border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}#inav a:hover{background:#2b3250}#inav a.me{background:#ffb84d;color:#241400;border-color:#c98a1f}</style><nav id="inav"><b>Instruments:</b><a href="https://lambright.com/instruments/">All</a><a href="https://lambright.com/jam/">Jam Room</a><a href="https://lambright.com/drum/">Drum Machine</a><a href="https://lambright.com/drum/v2/">Drum v2</a><a href="https://lambright.com/synth/">Synth</a><a href="https://lambright.com/guitar/">Guitar</a><a href="https://lambright.com/bass/">Bass</a><a href="https://lambright.com/bassynth/">Bass Synth</a><a href="https://lambright.com/haunt/">Haunted Bass</a><a href="https://lambright.com/waters/">Waters Pieces</a><a href="https://lambright.com/tapepedal/">Tape Echo Pedal</a><a href="https://lambright.com/deeppit/">Deep Pit Fuzz</a><a href="https://lambright.com/granular/">Granular Looper</a><a href="https://lambright.com/metal/">Metal Noise Maker</a><a href="https://lambright.com/glow/">Studio Glow Preamp</a><a href="https://lambright.com/fuzz67/">Summer of '67 Fuzz</a><a href="https://lambright.com/crossroads/">Crossroads Overdrive</a><a href="https://lambright.com/unisynth/">Uni-Synth Kit</a><a href="https://lambright.com/modular/">Modular Synth</a><a href="https://lambright.com/doomfret/">Doom Fret</a><a href="https://lambright.com/pluckboard/">Pluckboard</a><a href="https://lambright.com/pentapoly/">Penta Poly</a><a href="https://lambright.com/fmsynth/">Orbit FM-4</a><a href="https://lambright.com/xylophone/">Xylophone</a><a href="https://lambright.com/gong/">Gong</a></nav><script>(function(){var p=location.pathname.replace(/index\.html$/,'');var m={'/drum/':0,'/drum/v2/':0,'/drum2/':0,'/synth/':0,'/guitar/':0,'/bass/':0,'/bassynth/':0,'/haunt/':0,'/waters/':0,'/tapepedal/':0,'/deeppit/':0,'/granular/':0,'/metal/':0,'/glow/':0,'/fuzz67/':0,'/crossroads/':0,'/unisynth/':0,'/modular/':0,'/doomfret/':0,'/pluckboard/':0,'/pentapoly/':0,'/fmsynth/':0,'/xylophone/':0,'/gong/':0,'/instruments/':0,'/jam/':0};var as=document.querySelectorAll('#inav a');for(var i=0;i<as.length;i++){var h=as[i].getAttribute('href').replace('https://lambright.com','');if(h===p||(p==='/drum2/'&&h==='/drum/v2/'))as[i].className='me';}})();</script><!--/INSTR-NAV-->
+<header>
+  <h1>SYNTH <span>KIT</span></h1>
+  <nav role="tablist">
+    <button data-tab="play" aria-selected="true">▶ PLAY</button>
+    <button data-tab="build">🔧 BUILD (pictures)</button>
+    <button data-tab="parts">📋 PARTS LIST</button>
+    <button data-tab="wiring">🔌 WIRING</button>
+    <button data-tab="code">💾 CODE</button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= PLAY ================= -->
+<section class="tab on" id="tab-play">
+  <div class="synth">
+    <div class="cheek"></div>
+    <div class="face">
+      <div class="toprow">
+        <div class="brand">UNI-SYNTH<small>TWO OSCILLATOR · MIDI IN</small></div>
+        <div class="power">
+          <button class="rocker" id="power" aria-pressed="false" aria-label="Power"><i></i><b class="t">I</b><b class="bt">O</b></button>
+          <div><div class="led" id="pled"></div><div class="dim" style="font:800 12px system-ui;margin-top:4px">POWER</div></div>
+        </div>
+        <div class="midibox"><div class="led g" id="mled"></div><span id="mtxt">MIDI: press power</span></div>
+        <canvas class="scope" id="scope" width="840" height="184"></canvas>
+      </div>
+      <div class="mods">
+        <div class="mod"><h3>OSCILLATORS</h3><div class="row">
+          <div class="knob sel" data-p="wave" data-steps="sine,triangle,sawtooth,square" data-labels="SINE,TRI,SAW,SQR" data-v="2" data-name="WAVE"></div>
+          <div class="knob sel" data-p="oct" data-steps="-2,-1,0,1,2" data-labels="-2,-1,0,+1,+2" data-v="2" data-name="OCTAVE"></div>
+          <div class="knob" data-p="detune" data-min="0" data-max="50" data-v="0.24" data-unit="cents" data-name="DETUNE"></div>
+          <button class="tog" data-p="osc2" aria-pressed="true"><span class="on">ON</span><span class="nut"><span class="lev"></span></span><span class="off">OFF</span><span class="lbl">OSC 2</span></button>
+        </div></div>
+        <div class="mod"><h3>FILTER</h3><div class="row">
+          <div class="knob" data-p="cutoff" data-min="60" data-max="14000" data-log="1" data-v="0.62" data-unit="Hz" data-name="CUTOFF"></div>
+          <div class="knob" data-p="res" data-min="0.5" data-max="20" data-v="0.18" data-unit="Q" data-name="RESONANCE"></div>
+        </div></div>
+        <div class="mod"><h3>ENVELOPE</h3><div class="row">
+          <div class="knob" data-p="a" data-min="0.002" data-max="3" data-log="1" data-v="0.12" data-unit="s" data-name="ATTACK"></div>
+          <div class="knob" data-p="d" data-min="0.02" data-max="3" data-log="1" data-v="0.45" data-unit="s" data-name="DECAY"></div>
+          <div class="knob" data-p="s" data-min="0" data-max="1" data-v="0.6" data-unit="%" data-name="SUSTAIN"></div>
+          <div class="knob" data-p="r" data-min="0.02" data-max="4" data-log="1" data-v="0.45" data-unit="s" data-name="RELEASE"></div>
+        </div></div>
+        <div class="mod"><h3>EFFECTS</h3><div class="row">
+          <div class="knob" data-p="vib" data-min="0" data-max="1" data-v="0" data-unit="%" data-name="VIBRATO"></div>
+          <div class="knob" data-p="echo" data-min="0" data-max="0.8" data-v="0.3" data-unit="%" data-name="ECHO"></div>
+          <button class="tog" data-p="mono" aria-pressed="false"><span class="on">MONO</span><span class="nut"><span class="lev"></span></span><span class="off">POLY</span><span class="lbl">VOICES</span></button>
+          <button class="tog" data-p="glide" aria-pressed="false"><span class="on">ON</span><span class="nut"><span class="lev"></span></span><span class="off">OFF</span><span class="lbl">GLIDE</span></button>
+        </div></div>
+        <div class="mod"><h3>MASTER</h3><div class="row">
+          <div class="knob" data-p="vol" data-min="0" data-max="1" data-v="0.7" data-unit="%" data-name="VOLUME"></div>
+        </div></div>
+      </div>
+      <div class="kbbar">
+        <button class="big" id="octDn">◀ OCTAVE DOWN</button>
+        <span class="oct" id="octShow">C3 – C6</span>
+        <button class="big" id="octUp">OCTAVE UP ▶</button>
+        <span style="flex:1"></span>
+        <div class="presets"><button data-preset="lead">LEAD</button><button data-preset="bass">BASS</button><button data-preset="pad">PAD</button><button data-preset="organ">ORGAN</button><button data-preset="pluck">PLUCK</button></div>
+      </div>
+      <div class="kbwrap"><div class="kb" id="kb"></div></div>
+    </div>
+    <div class="cheek r"></div>
+  </div>
+  <div class="recpanel">
+    <div class="rec">
+      <button id="recBtn" class="recbtn">&#9679; RECORD</button>
+      <span class="readout" id="recTime">0:00</span>
+      <span class="dim" style="flex:1;min-width:240px">Records everything you hear (keys, MIDI keyboard, echo) as a stereo WAV. Each take appears below with a player and a Download button. Takes live in this tab only, so download the ones you want to keep. Up to 10 minutes per take.</span>
+    </div>
+    <div id="takes"></div>
+  </div>
+  <div class="recpanel" style="border-color:#8f7bff">
+    <div class="rec">
+      <a class="recbtn" id="grLink" href="https://www.lambright.com/jam/?load=/unisynth/,/granular/" style="background:#8f7bff;border-color:#5a46c9;text-decoration:none;display:inline-flex;align-items:center">✨ PLAY IT THROUGH THE GRANULAR LOOPER</a>
+      <span class="dim" style="flex:1;min-width:240px">Opens the Jam Room with this synth and the Granular Looper side by side. Press <b>▶ Start / Play</b> on both bars, then <b>Into looper</b> on the Uni-Synth bar. Everything you play is chopped into grains (tiny particles of sound): turn the looper's knobs for clouds, shimmer and stutter, and press LOOP to loop it. The Jam Room's own RECORD button saves the whole thing.</span>
+    </div>
+  </div>
+  <div class="card help">
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Press the red power switch</b> (or just press any key) to turn the sound on.</li>
+      <li><b>Keys:</b> tap or click the big keys, and slide your finger across them to play runs.</li>
+      <li><b>Computer keyboard:</b> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> are the white keys and <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> are the black keys. <kbd>Z</kbd> = octave down, <kbd>X</kbd> = octave up.</li>
+      <li><b>Knobs:</b> drag up to turn right and down to turn left. You can also use the mouse wheel or the arrow keys. Double-click a knob to put it back where it started. The WAVE and OCTAVE knobs click between positions, and tapping them moves to the next one.</li>
+      <li><b>MIDI keyboard:</b> plug a USB MIDI keyboard into the computer and press power. Chrome or Edge asks whether the page may use MIDI devices; say <b>Allow</b>. The green light blinks when notes come in. It also works with the sustain pedal, the pitch-bend wheel, the mod wheel (vibrato), CC74 (cutoff), CC71 (resonance) and CC7 (volume). Safari and Firefox on some computers have no MIDI support, but the on-screen keys still work there.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= BUILD ================= -->
+<section class="tab" id="tab-build">
+  <div class="card">
+    <h2>Build the real board, step by step</h2>
+    <p>This little board plays notes from any keyboard that has a round 5-pin <b>MIDI OUT</b> jack. An Arduino Nano reads the notes and plays them through a speaker as a buzzy square-wave synth. It has a TUNE knob, a VIBRATO knob, a VOLUME knob and a GLIDE switch. It runs on a 9-volt battery.</p>
+    <p class="note">The pictures are <b>drawings of the board at each step</b>, not camera photos. The part placement is a guide for a 7×9 cm perfboard (a board full of holes). The <b>WIRING</b> tab has the exact connections, so check it against what you solder.</p>
+    <p class="dim">Tools: a soldering iron (25–40 W), solder, flush cutters, needle-nose pliers, a multimeter, and a USB cable for the Nano. Build time is about 2–3 hours.</p>
+  </div>
+  <div id="steps"></div>
+</section>
+
+<!-- ================= PARTS ================= -->
+<section class="tab" id="tab-parts">
+  <div class="card">
+    <h2>Parts list</h2>
+    <p class="dim">Prices are rough 2026 hobby-store and online prices in US dollars, one of each. All are common parts from Digi-Key, Mouser, Jameco, Amazon or similar sellers.</p>
+    <div class="tblwrap"><table id="partsTbl"></table></div>
+    <p><b>Total: about $<span id="ptotal"></span></b>, with a clone Nano. A genuine Arduino Nano adds about $20.</p>
+    <p class="note"><b>Check your keyboard.</b> This board needs a keyboard with a <b>round 5-pin MIDI OUT</b> jack and a 5-pin MIDI cable. Many small keyboards today only have USB. Those still play the <b>on-screen synth</b> on the PLAY tab, but they can't plug into this board unless you add a USB-to-MIDI host box (about $40–$60).</p>
+  </div>
+</section>
+
+<!-- ================= WIRING ================= -->
+<section class="tab" id="tab-wiring">
+  <div class="card">
+    <h2>How it works</h2>
+    <div id="blockdiag"></div>
+    <ol>
+      <li><b>MIDI in (J1, R1, D1, U1):</b> MIDI is a current loop. The keyboard lights an LED inside the 6N138 <b>optocoupler</b> (a chip that passes the signal by light, so the two devices are not electrically joined). Its output pin then copies the MIDI data at 31,250 bits per second into the Nano's RX pin.</li>
+      <li><b>Brain (A1):</b> the Nano reads Note On and Note Off and plays the newest held note as a square wave on pin D9. TUNE and VIBRATO are read on A0 and A1, and GLIDE is read on D2.</li>
+      <li><b>Sound (R4, C1, C2, VR3, U2):</b> R4 and C1 soften the square wave, C2 blocks DC, and VR3 sets the volume. The LM386 chip drives the speaker through C4. R5 and C3 keep the amp from oscillating.</li>
+      <li><b>Power (BT1, SW1, C5, C6):</b> 9 V goes into the Nano's VIN (the Nano makes its own 5 V) and straight into the LM386.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Wire list (solder every line)</h2>
+    <p class="dim">“5V” means the Nano's 5V pin, “9V” means after the power switch, and “GND” means the battery minus and the Nano's GND. On the 6N138 and LM386, pin 1 is next to the notch or dot, and the pins count counter-clockwise looking from the top.</p>
+    <div class="tblwrap"><table id="wireTbl"></table></div>
+    <p class="note">Leave MIDI jack pin 2 (the shield) <b>unconnected</b>, as the MIDI standard says for an input. If notes come out wrong, swap the wires on J1 pins 4 and 5 first. Different diagrams number the DIN pins differently.</p>
+  </div>
+</section>
+
+<!-- ================= CODE ================= -->
+<section class="tab" id="tab-code">
+  <div class="card">
+    <h2>Arduino code (put this on the Nano)</h2>
+    <ol>
+      <li>Install the free <b>Arduino IDE</b> from arduino.cc.</li>
+      <li>Slide <b>SW2 to PROG</b>. The MIDI chip shares the Nano's RX pin, so uploads fail while SW2 is on RUN.</li>
+      <li>Plug in the Nano, then choose <b>Tools → Board → Arduino Nano</b>. Clone boards usually also need <b>Processor → ATmega328P (Old Bootloader)</b>.</li>
+      <li>Paste the code, press <b>Upload</b>, unplug the USB cable, and slide <b>SW2 back to RUN</b>.</li>
+    </ol>
+    <p><button class="big" id="copyCode">📋 COPY CODE</button> <button class="big" id="dlCode">💾 DOWNLOAD unisynth.ino</button> <span id="copyMsg" class="dim"></span></p>
+    <pre id="code"></pre>
+  </div>
+  <div class="card">
+    <h2>First test</h2>
+    <ol>
+      <li>Before putting the chips in, power up the board and measure with the multimeter: socket U1 pin 8 to GND should read <b>about 5 V</b>, and socket U2 pin 6 to GND should read <b>about 9 V</b>.</li>
+      <li>Power off, put the chips in (notch matches the socket), turn VOLUME halfway, and connect the keyboard's MIDI OUT to J1.</li>
+      <li>Play a key. The Nano's “L” light comes on while a key is held, and the speaker plays the note.</li>
+      <li><b>Light comes on but there's no sound:</b> check the amp part (U2, C4, the speaker). <b>Light stays off:</b> check SW2 is on RUN, swap J1 pins 4 and 5, and check D1's direction.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ====================== BOARD DRAWINGS (no DOM needed) ====================== */
+const BANDS={"220":["#d42020","#d42020","#7a4a1d"],"470":["#e8d21d","#8a3fd1","#7a4a1d"],"10k":["#7a4a1d","#111","#f08a1d"],"10":["#7a4a1d","#111","#111"]};
+const OHM={"220":"220Ω","470":"470Ω","10k":"10kΩ","10":"10Ω"};
+function silk(x,y,t,sz){return `<text x="${x}" y="${y}" fill="#f4f4ee" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${sz||15}" text-anchor="middle">${t}</text>`}
+function res(x,y,len,val,ref){
+  const b=BANDS[val],s=x+len*.22,w=len*.56;
+  let g=`<line x1="${x}" y1="${y}" x2="${x+len}" y2="${y}" stroke="#c9ccd0" stroke-width="3"/><rect x="${s}" y="${y-10}" width="${w}" height="20" rx="9" fill="#e7c896" stroke="#a5865a"/>`;
+  b.forEach((c,i)=>g+=`<rect x="${s+w*(.16+i*.17)}" y="${y-10}" width="${w*.1}" height="20" fill="${c}"/>`);
+  g+=`<rect x="${s+w*.78}" y="${y-10}" width="${w*.09}" height="20" fill="#cfa63c"/>`;
+  g+=`<circle cx="${x}" cy="${y}" r="5.5" fill="#d9d9d9"/><circle cx="${x+len}" cy="${y}" r="5.5" fill="#d9d9d9"/>`;
+  return g+silk(x+len/2,y-17,`${ref} ${OHM[val]}`);
+}
+function diode(x,y,len,ref){
+  const s=x+len*.3,w=len*.4;
+  return `<line x1="${x}" y1="${y}" x2="${x+len}" y2="${y}" stroke="#c9ccd0" stroke-width="3"/><rect x="${s}" y="${y-7}" width="${w}" height="14" rx="5" fill="#e9862f" opacity=".92"/><rect x="${s+w*.78}" y="${y-7}" width="${w*.13}" height="14" fill="#151515"/><circle cx="${x}" cy="${y}" r="5.5" fill="#d9d9d9"/><circle cx="${x+len}" cy="${y}" r="5.5" fill="#d9d9d9"/>`+silk(x+len/2,y+28,`${ref} 1N4148 (band →)`,13);
+}
+function cer(x,y,code,ref,label){
+  return `<line x1="${x-9}" y1="${y}" x2="${x-9}" y2="${y+24}" stroke="#c9ccd0" stroke-width="3"/><line x1="${x+9}" y1="${y}" x2="${x+9}" y2="${y+24}" stroke="#c9ccd0" stroke-width="3"/><circle cx="${x-9}" cy="${y+24}" r="5" fill="#d9d9d9"/><circle cx="${x+9}" cy="${y+24}" r="5" fill="#d9d9d9"/><ellipse cx="${x}" cy="${y}" rx="19" ry="16" fill="#e2a42a" stroke="#9a6a10"/><text x="${x}" y="${y+5}" fill="#3a2500" font-family="Arial" font-weight="700" font-size="12" text-anchor="middle">${code}</text>`+silk(x,y+48,`${ref} ${label}`,13);
+}
+function elec(x,y,r,val,ref,volt){
+  const a=r*.5,b=r*.866;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1c3f95" stroke="#0b2160" stroke-width="3"/><path d="M${x+a} ${y-b} A${r} ${r} 0 0 1 ${x+a} ${y+b} Z" fill="#b9c5de"/><text x="${x+r*.73}" y="${y+5}" fill="#1c3f95" font-family="Arial" font-weight="900" font-size="16" text-anchor="middle">−</text><line x1="${x-r*.45}" y1="${y-r*.45}" x2="${x+r*.3}" y2="${y+r*.3}" stroke="#0b2160" stroke-width="2"/><line x1="${x-r*.45}" y1="${y+r*.45}" x2="${x+r*.3}" y2="${y-r*.3}" stroke="#0b2160" stroke-width="2"/><text x="${x-r*.2}" y="${y-r*.55}" fill="#fff" font-family="Arial" font-weight="700" font-size="11" text-anchor="middle">${val}</text>`+silk(x,y+r+20,`${ref} ${val} ${volt}`,13)+silk(x-r-10,y+5,"+",18);
+}
+function dip(x,y,ref,part,chip){ // horizontal DIP-8, notch left; pins 1-4 bottom L->R, 8-5 top L->R
+  let g="";
+  for(let i=0;i<4;i++){const px=x+15+i*20;g+=`<rect x="${px-4}" y="${y-12}" width="8" height="12" fill="#cfd2d6"/><rect x="${px-4}" y="${y+50}" width="8" height="12" fill="#cfd2d6"/>`;}
+  if(!chip){
+    g+=`<rect x="${x-4}" y="${y-14}" width="98" height="78" rx="4" fill="#252525" stroke="#111"/><rect x="${x+8}" y="${y+12}" width="74" height="26" fill="#1f6b3d"/><path d="M${x-4} ${y+18} a7 7 0 0 1 0 14" fill="#1f6b3d"/>`;
+    for(let i=0;i<4;i++){const px=x+15+i*20;g+=`<circle cx="${px}" cy="${y-4}" r="4" fill="#c9a24a"/><circle cx="${px}" cy="${y+54}" r="4" fill="#c9a24a"/>`;}
+  } else {
+    g+=`<rect x="${x}" y="${y}" width="90" height="50" rx="4" fill="#141414" stroke="#333"/><path d="M${x} ${y+17} a8 8 0 0 1 0 16" fill="#333"/><circle cx="${x+14}" cy="${y+40}" r="3.5" fill="#444"/><text x="${x+48}" y="${y+30}" fill="#ddd" font-family="Arial" font-weight="700" font-size="14" text-anchor="middle">${part}</text>`;
+  }
+  g+=silk(x+52,y-24,`${ref} ${part}`,14)+`<text x="${x+15}" y="${y+80}" fill="#ffe08a" font-family="Arial" font-size="11" font-weight="700" text-anchor="middle">1</text><text x="${x+15}" y="${y-22}" fill="#ffe08a" font-family="Arial" font-size="11" font-weight="700" text-anchor="middle" dx="-22">8</text>`;
+  return g;
+}
+function nanoHeaders(x,y){
+  let g="";
+  for(const yy of [y,y+92]){g+=`<rect x="${x}" y="${yy}" width="304" height="16" rx="2" fill="#111"/>`;for(let i=0;i<15;i++)g+=`<rect x="${x+6+i*20}" y="${yy+5}" width="8" height="6" fill="#444"/>`;}
+  return g+silk(x+152,y+60,"A1 · two 15-pin sockets for the Nano",14);
+}
+function nano(x,y){
+  let g=`<rect x="${x-8}" y="${y-8}" width="322" height="124" rx="6" fill="#1b5ca8" stroke="#0e3a70" stroke-width="2"/>`;
+  for(const yy of [y+2,y+100])for(let i=0;i<15;i++)g+=`<circle cx="${x+10+i*20}" cy="${yy}" r="5" fill="#d6b24c"/><circle cx="${x+10+i*20}" cy="${yy}" r="2" fill="#333"/>`;
+  g+=`<rect x="${x+118}" y="${y+28}" width="48" height="48" fill="#121212" transform="rotate(45 ${x+142} ${y+52})"/><rect x="${x+296}" y="${y+30}" width="40" height="44" rx="3" fill="#c7cbd1" stroke="#888"/><rect x="${x+40}" y="${y+40}" width="22" height="24" fill="#ddd"/><rect x="${x+210}" y="${y+36}" width="30" height="16" rx="2" fill="#eee"/><circle cx="${x+258}" cy="${y+74}" r="4" fill="#ff9a1a"/>`;
+  return g+`<text x="${x+80}" y="${y+86}" fill="#fff" font-family="Arial" font-weight="900" font-size="15">ARDUINO NANO</text><text x="${x+312}" y="${y+24}" fill="#fff" font-family="Arial" font-size="11" text-anchor="middle">USB</text>`;
+}
+function pot(x,y,ref,name,knob){
+  let g=`<rect x="${x-26}" y="${y+36}" width="7" height="14" fill="#cfd2d6"/><rect x="${x-3}" y="${y+36}" width="7" height="14" fill="#cfd2d6"/><rect x="${x+20}" y="${y+36}" width="7" height="14" fill="#cfd2d6"/><circle cx="${x}" cy="${y}" r="38" fill="#8f969e" stroke="#5d636a" stroke-width="3"/>`;
+  if(!knob) g+=`<circle cx="${x}" cy="${y}" r="20" fill="#b9bdc3"/><circle cx="${x}" cy="${y}" r="12" fill="#e1e3e6"/><line x1="${x}" y1="${y-11}" x2="${x}" y2="${y+11}" stroke="#666" stroke-width="3"/>`;
+  else g+=`<circle cx="${x}" cy="${y+4}" r="34" fill="#000" opacity=".5"/><circle cx="${x}" cy="${y}" r="33" fill="#1a1a1c"/><circle cx="${x}" cy="${y}" r="25" fill="#2a2a2e"/><line x1="${x}" y1="${y-6}" x2="${x}" y2="${y-30}" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(-40 ${x} ${y})"/>`;
+  return g+silk(x,y-48,`${ref} ${name}`,14);
+}
+function slide(x,y,ref,name,a,b){
+  return `<rect x="${x}" y="${y}" width="62" height="28" rx="3" fill="#cfd3d8" stroke="#888"/><rect x="${x+8}" y="${y+8}" width="46" height="12" rx="2" fill="#333"/><rect x="${x+10}" y="${y+4}" width="18" height="20" rx="2" fill="#111"/>`+silk(x+31,y-12,`${ref} ${name}`,14)+silk(x+10,y+46,a,11)+silk(x+54,y+46,b,11);
+}
+function toggle(x,y,ref,name){
+  return `<polygon points="${x-24},${y} ${x-12},${y-21} ${x+12},${y-21} ${x+24},${y} ${x+12},${y+21} ${x-12},${y+21}" fill="#b8bcc2" stroke="#777"/><circle cx="${x}" cy="${y}" r="13" fill="#888"/><ellipse cx="${x+3}" cy="${y-16}" rx="7" ry="20" fill="#eceef0" stroke="#999"/>`+silk(x,y-36,`${ref} ${name}`,14);
+}
+function din(x,y){
+  let g=`<rect x="${x}" y="${y}" width="120" height="120" rx="6" fill="#1a1a1a" stroke="#000"/><rect x="${x-14}" y="${y+20}" width="16" height="80" fill="#c7cbd1"/><circle cx="${x+60}" cy="${y+60}" r="44" fill="#2c2c2c" stroke="#666" stroke-width="3"/><rect x="${x+56}" y="${y+16}" width="8" height="12" fill="#1a1a1a"/>`;
+  [[180,"3"],[135,"5"],[90,"2"],[45,"4"],[0,"1"]].forEach(([ang,n])=>{const r=ang*Math.PI/180,px=x+60+Math.cos(r)*27,py=y+64+Math.sin(r)*27;g+=`<circle cx="${px}" cy="${py}" r="5" fill="#d8b04c"/><text x="${px}" y="${py+19}" fill="#ffe08a" font-family="Arial" font-size="10" text-anchor="middle">${n}</text>`;});
+  return g+silk(x+60,y-12,"J1 MIDI IN",15);
+}
+function speaker(x,y){
+  return `<circle cx="${x}" cy="${y}" r="96" fill="#2a2a2a" stroke="#555" stroke-width="4"/><circle cx="${x}" cy="${y}" r="80" fill="#3a3a3a"/><circle cx="${x}" cy="${y}" r="66" fill="#1d1d1f"/><circle cx="${x}" cy="${y}" r="50" fill="#262628"/><circle cx="${x}" cy="${y}" r="24" fill="#555"/>`+`<text x="${x}" y="${y+124}" fill="#ddd" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle">SP1 speaker 8Ω</text>`;
+}
+function battery(x,y){
+  return `<rect x="${x}" y="${y+26}" width="118" height="186" rx="8" fill="#151515" stroke="#444"/><rect x="${x}" y="${y+26}" width="118" height="46" rx="8" fill="#c75b16"/><text x="${x+59}" y="${y+150}" fill="#fff" font-family="Arial Black,Arial" font-weight="900" font-size="38" text-anchor="middle">9V</text><rect x="${x+20}" y="${y}" width="78" height="30" rx="4" fill="#111"/>`+`<text x="${x+59}" y="${y+240}" fill="#ddd" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle">BT1 9V battery</text>`;
+}
+function wire(pts,col){return `<polyline points="${pts}" fill="none" stroke="#0007" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" transform="translate(2,3)"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>`}
+
+// every part: step it appears, outline box for the bare-board silkscreen, and how to draw it
+const PARTS=[
+ {s:2,box:[175,128,90,44,"R1"],d:()=>res(175,150,90,"220","R1")},
+ {s:2,box:[430,73,90,44,"R2"],d:()=>res(430,95,90,"470","R2")},
+ {s:2,box:[430,213,90,44,"R3"],d:()=>res(430,235,90,"10k","R3")},
+ {s:2,box:[640,268,90,44,"R4"],d:()=>res(640,290,90,"10k","R4")},
+ {s:2,box:[650,403,90,44,"R5"],d:()=>res(650,425,90,"10","R5")},
+ {s:2,box:[180,232,90,30,"D1"],d:()=>diode(180,248,90,"D1")},
+ {s:3,box:[296,126,98,78,"U1"],d:()=>dip(300,140,"U1","6N138",false)},
+ {s:3,box:[516,346,98,78,"U2"],d:()=>dip(520,360,"U2","LM386",false)},
+ {s:3,box:[636,80,304,108,"A1"],d:()=>nanoHeaders(636,80)},
+ {s:4,box:[740,270,40,44,"C1"],d:()=>cer(760,284,"103","C1","10nF")},
+ {s:4,box:[780,391,40,44,"C3"],d:()=>cer(800,405,"473","C3","47nF")},
+ {s:4,box:[220,40,40,44,"C6"],d:()=>cer(240,54,"104","C6","100nF")},
+ {s:5,box:[840,268,52,52,"C2"],d:()=>elec(866,294,24,"10µF","C2","")},
+ {s:5,box:[880,402,68,68,"C4"],d:()=>elec(914,436,32,"220µF","C4","")},
+ {s:5,box:[440,376,56,56,"C5"],d:()=>elec(468,404,27,"100µF","C5","")},
+ {s:6,box:[40,110,120,120,"J1"],d:()=>din(40,110)},
+ {s:6,box:[545,148,62,28,"SW2"],d:()=>slide(545,148,"SW2","RUN / PROG","RUN","PROG")},
+ {s:6,box:[60,498,62,28,"SW1"],d:()=>slide(60,498,"SW1","POWER","ON","OFF")},
+ {s:6,box:[226,490,48,44,"SW3"],d:()=>toggle(250,512,"SW3","GLIDE")},
+ {s:6,box:[392,497,76,76,"VR1"],d:()=>pot(430,535,"VR1","TUNE",false)},
+ {s:6,box:[562,497,76,76,"VR2"],d:()=>pot(600,535,"VR2","VIBRATO",false)},
+ {s:6,box:[732,497,76,76,"VR3"],d:()=>pot(770,535,"VR3","VOLUME",false)},
+ {s:8,d:()=>dip(300,140,"U1","6N138",true)},
+ {s:8,d:()=>dip(520,360,"U2","LM386",true)},
+ {s:8,d:()=>nano(642,82)},
+ {s:8,d:()=>pot(430,535,"VR1","TUNE",true)+pot(600,535,"VR2","VIBRATO",true)+pot(770,535,"VR3","VOLUME",true)},
+ {s:8,off:1,d:()=>speaker(1110,455)+battery(1040,60)},
+];
+const WIRES=[ // step 7: jumper wires on the back/top of the perfboard (colour = job)
+ ["160,190 175,190 175,150","#3b8cff"],["265,150 315,150 315,202","#3b8cff"],["160,210 290,210 290,248 270,248","#3b8cff"],["180,248 335,248 335,202","#3b8cff"],
+ ["375,138 375,95 430,95","#ff3b3b"],["355,138 355,118 600,118 600,60 760,60 760,80","#ff3b3b"],["520,95 560,95 560,148","#f5d90a"],["607,162 625,162 625,195 656,195","#f5d90a"],
+ ["520,235 540,235 540,262","#222"],["395,202 395,262 540,262","#222"],
+ ["716,82 716,240 640,240 640,290","#2fd36b"],["730,290 840,290","#2fd36b"],["890,294 960,294 960,488 795,488 795,497","#2fd36b"],["770,573 770,584 580,584 580,422","#2fd36b"],
+ ["430,573 430,590 30,590 30,300 300,300 300,330 600,330 600,358","#222"],
+ ["430,497 430,480 676,480 676,190","#ff9a1a"],["600,497 600,466 696,466 696,190","#ff9a1a"],["274,512 340,512 340,440 516,440","#ff9a1a"],
+ ["122,512 160,512 160,560 900,560 900,250 936,250 936,190","#ff3b3b"],["936,250 990,250 990,190 1040,190","#ff3b3b"],["600,422 600,470","#ff3b3b"],
+ ["946,436 990,436 990,430 1006,430","#2fd36b"],["990,600 1004,600","#222"],
+];
+const STEPS=[
+ ["The bare board","Start with a clean 7×9 cm perfboard. The white outlines show where each part goes. Lay out every part before you solder anything.",["Clean the copper pads with a pencil eraser if they look dull.","Mark the corner with the MIDI jack as “left edge” so the board stays the right way round."]],
+ ["Resistors and the diode (lowest parts first)","Bend the legs, push them through, solder, and trim. Resistors can go either way round, but the diode cannot.",["R1 220Ω = red, red, brown. R2 470Ω = yellow, violet, brown.","R3 and R4 10kΩ = brown, black, orange. R5 10Ω = brown, black, black.","D1: the black band goes toward U1 pin 2."]],
+ ["Chip sockets and the Nano sockets","Solder sockets, not the chips themselves, so a dead chip can be swapped and heat can't hurt it.",["The notch in each socket points LEFT, the same way as in the picture.","Solder one corner pin first, check the socket sits flat, then do the rest."]],
+ ["Small ceramic capacitors","These have no + or − side.",["C1 10nF says “103”, C3 47nF says “473”, C6 100nF says “104”.","Keep C6 close to U1 pins 8 and 5."]],
+ ["Electrolytic capacitors (these have a + and − side)","The stripe with the − signs marks the MINUS leg, which is also the shorter one.",["C2 10µF: + toward R4 and C1, − toward VR3.","C4 220µF: + toward U2 pin 5, − toward the speaker.","C5 100µF: + to 9V, − to GND."]],
+ ["Jack, switches and knobs","These are the tallest parts, so they go in last before the wiring.",["J1 MIDI jack on the left edge, with the opening facing outward.","SW1 power, SW2 RUN/PROG, SW3 GLIDE.","VR1 TUNE, VR2 VIBRATO and VR3 VOLUME along the front edge."]],
+ ["Jumper wires","Connect everything as the WIRING tab says. Colour-code the wires so you can check them later.",["Red = 9V and 5V. Black = GND. Blue = MIDI in. Yellow = MIDI data to the Nano.","Green = audio. Orange = knobs and switch to the Nano.","Check every line in the wire list off with a pen as you solder it."]],
+ ["Chips, Nano, knobs, speaker and battery: done!","Before plugging the chips in, measure the voltages (see CODE → First test). Then push in U1, U2 and the Nano, press on the knob caps, and connect the speaker and battery.",["Each chip notch matches its socket notch.","The Nano's USB end faces the right edge.","Upload the code with SW2 on PROG, then slide it back to RUN and play."]],
+];
+function boardSVG(step){
+  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 640" role="img" aria-label="Board drawing, step ${step}"><defs><pattern id="holes${step}" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="4" fill="#c9973f"/><circle cx="10" cy="10" r="1.6" fill="#0a2614"/></pattern><filter id="glow${step}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feFlood flood-color="#ffe14d"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  g+=`<rect width="1220" height="640" fill="#0d0f12"/><rect x="10" y="10" width="1000" height="610" rx="14" fill="#1f6b3d" stroke="#0d3a1f" stroke-width="4"/><rect x="18" y="18" width="984" height="594" rx="10" fill="url(#holes${step})" opacity=".85"/>`;
+  g+=`<text x="990" y="606" fill="#ffffffaa" font-family="Arial" font-weight="700" font-size="14" text-anchor="end">UNI-SYNTH · MIDI BOARD</text>`;
+  if(step===1){for(const p of PARTS)if(p.box){const[x,y,w,h,r]=p.box;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/>`+silk(x+w/2,y+h/2+6,r,16);}}
+  if(step>=7){const nw=step===7;g+=nw?`<g filter="url(#glow${step})">`:"<g>";for(const[pts,c]of WIRES)g+=wire(pts,c);g+="</g>";}
+  for(const p of PARTS){if(p.s>step)continue;if(p.s===8&&step<8)continue;const nw=p.s===step;g+=nw?`<g filter="url(#glow${step})">${p.d()}</g>`:p.d();}
+  if(step===8){g+=wire("946,436 1030,436 1030,400 1062,400","#ff3b3b")+wire("990,600 1040,600 1040,520","#222")+wire("1070,62 1070,40 1000,40 1000,190","#ff3b3b")+wire("1128,62 1128,28 1212,28 1212,630 1000,630 1000,612","#222");}
+  if(step>1&&step<8)g+=`<rect x="1030" y="40" width="180" height="58" rx="8" fill="#ffe14d"/><text x="1120" y="78" fill="#1b1205" font-family="Arial Black,Arial" font-weight="900" font-size="24" text-anchor="middle">NEW = GLOW</text>`;
+  return g+"</svg>";
+}
+
+/* ====================== PARTS + WIRES DATA ====================== */
+const PARTLIST=[
+ ["A1","1","Arduino Nano (ATmega328P; a clone is fine)","The brain: reads MIDI, makes the notes",6],
+ ["U1","1","6N138 optocoupler, DIP-8","MIDI input, separates the keyboard electrically",1.5],
+ ["U2","1","LM386N-1 audio amplifier, DIP-8","Drives the speaker",1],
+ ["—","2","DIP-8 IC socket","Holders for U1 and U2",0.4],
+ ["—","2","15-pin female header (0.1\")","Socket for the Nano",1],
+ ["J1","1","5-pin DIN female jack, 180°, PCB mount","MIDI IN plug",1.5],
+ ["R1","1","220Ω ¼ W resistor (red-red-brown)","MIDI loop current",0.1],
+ ["R2","1","470Ω ¼ W resistor (yellow-violet-brown)","Pull-up on the 6N138 output",0.1],
+ ["R3, R4","2","10kΩ ¼ W resistor (brown-black-orange)","6N138 pin 7 to GND; audio softening",0.2],
+ ["R5","1","10Ω ¼ W resistor (brown-black-black)","Amp stability (Zobel)",0.1],
+ ["D1","1","1N4148 diode","Protects the optocoupler LED",0.1],
+ ["C1","1","10nF ceramic capacitor (103)","Softens the square wave",0.15],
+ ["C3","1","47nF ceramic capacitor (473)","Amp stability (Zobel)",0.15],
+ ["C6","1","100nF ceramic capacitor (104)","5V supply noise filter for U1",0.15],
+ ["C2","1","10µF 25 V electrolytic","Blocks DC into the volume knob",0.2],
+ ["C4","1","220µF 16 V electrolytic","Speaker coupling",0.3],
+ ["C5","1","100µF 16 V electrolytic","9V supply filter for the amp",0.25],
+ ["VR1–VR3","3","10kΩ panel potentiometer, linear (B10K)","TUNE, VIBRATO, VOLUME",3],
+ ["—","3","Knob caps for 6 mm shafts","The knobs you turn",1.5],
+ ["SW1, SW2","2","SPDT slide switch, 0.1\" pins","POWER, and RUN/PROG",0.8],
+ ["SW3","1","SPDT mini toggle switch","GLIDE",1.5],
+ ["SP1","1","8Ω speaker, 0.5 W, about 57 mm","The sound",3],
+ ["BT1","1","9 V battery + snap clip","Power",2.5],
+ ["—","1","Perfboard 7×9 cm","The board",2],
+ ["—","1","22 AWG solid hookup wire, several colours","Jumpers",3],
+ ["—","1","5-pin MIDI cable","Keyboard to the board",4],
+];
+const WIRELIST=[
+ ["Power","BT1 + (red)","SW1 middle pin"],["Power","SW1 ON-side pin","9V: Nano VIN, U2 pin 6, C5 +"],["Power","BT1 − (black)","GND: Nano GND, C5 −"],
+ ["Power","Nano 5V","5V: U1 pin 8, R2 one end, C6, VR1 and VR2 outer pin"],["Power","C6 other leg","GND"],
+ ["MIDI","J1 pin 4","R1 → U1 pin 2"],["MIDI","J1 pin 5","U1 pin 3"],["MIDI","D1 (band / cathode)","U1 pin 2 · other end to U1 pin 3"],
+ ["MIDI","U1 pin 5","GND"],["MIDI","U1 pin 7","R3 → GND"],["MIDI","U1 pin 6","R2 other end (to 5V), and SW2 middle pin"],["MIDI","SW2 RUN-side pin","Nano D0 (RX0)"],
+ ["MIDI","U1 pins 1 and 4","nothing"],
+ ["Controls","VR1 middle pin (wiper)","Nano A0 · outer pins to 5V and GND"],["Controls","VR2 middle pin (wiper)","Nano A1 · outer pins to 5V and GND"],["Controls","SW3 one side","Nano D2 · middle pin to GND"],
+ ["Audio","Nano D9","R4 → point X"],["Audio","Point X","C1 → GND, and C2 +"],["Audio","C2 −","VR3 outer pin (top)"],["Audio","VR3 other outer pin","GND"],["Audio","VR3 middle pin (wiper)","U2 pin 3"],
+ ["Audio","U2 pins 2 and 4","GND"],["Audio","U2 pin 6","9V"],["Audio","U2 pin 5","C4 + · and R5 → C3 → GND"],["Audio","C4 −","Speaker +"],["Audio","Speaker −","GND"],["Audio","U2 pins 1, 7, 8","nothing (gain 20)"],
+];
+
+/* ====================== ARDUINO SKETCH ====================== */
+const SKETCH=`// UNI-SYNTH MIDI board - Arduino Nano
+// MIDI in on RX (D0) via 6N138, square wave out on D9 -> LM386 -> speaker.
+// VR1 TUNE on A0 (+/- 1 semitone), VR2 VIBRATO depth on A1, SW3 GLIDE on D2 (to GND = on).
+// Plays the newest held note (mono). Listens on all 16 MIDI channels.
+// Upload with SW2 on PROG, then slide SW2 back to RUN.
+
+const byte SPK_PIN = 9;
+const byte GLIDE_PIN = 2;
+const byte LED_PIN = 13;
+
+byte held[16];          // notes being held, newest last
+byte heldCount = 0;
+float nowHz = 0;        // frequency playing now (0 = silent)
+unsigned long lastUpdate = 0;
+
+byte runStatus = 0;     // MIDI running status
+byte data1 = 0;
+byte dataCount = 0;
+
+float noteHz(byte n) { return 440.0 * pow(2.0, (n - 69) / 12.0); }
+
+void removeNote(byte n) {
+  for (byte i = 0; i < heldCount; i++) {
+    if (held[i] == n) {
+      for (byte j = i; j < heldCount - 1; j++) held[j] = held[j + 1];
+      heldCount--;
+      return;
+    }
+  }
+}
+
+void noteOn(byte n) {
+  removeNote(n);
+  if (heldCount == 16) removeNote(held[0]);   // full: drop the oldest
+  held[heldCount++] = n;
+}
+
+void handle(byte status, byte d1, byte d2) {
+  byte type = status & 0xF0;
+  if (type == 0x90 && d2 > 0) noteOn(d1);
+  else if (type == 0x80 || type == 0x90) removeNote(d1);   // note off, or note on with velocity 0
+  else if (type == 0xB0 && (d1 == 123 || d1 == 120)) heldCount = 0;  // all notes off
+}
+
+void readMidi() {
+  while (Serial.available()) {
+    byte b = Serial.read();
+    if (b >= 0xF8) continue;                  // clock / real-time: ignore
+    if (b & 0x80) {                           // status byte
+      runStatus = (b < 0xF0) ? b : 0;         // system messages cancel running status
+      dataCount = 0;
+      continue;
+    }
+    if (!runStatus) continue;
+    byte type = runStatus & 0xF0;
+    if (type == 0xC0 || type == 0xD0) { dataCount = 0; continue; }  // 1-byte messages: not used
+    if (dataCount == 0) { data1 = b; dataCount = 1; }
+    else { handle(runStatus, data1, b); dataCount = 0; }
+  }
+}
+
+void setup() {
+  Serial.begin(31250);                        // MIDI speed
+  pinMode(GLIDE_PIN, INPUT_PULLUP);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  readMidi();
+  if (millis() - lastUpdate < 4) return;      // update the sound every 4 ms
+  lastUpdate = millis();
+
+  if (heldCount == 0) {
+    if (nowHz != 0) { noTone(SPK_PIN); nowHz = 0; }
+    digitalWrite(LED_PIN, LOW);
+    return;
+  }
+  digitalWrite(LED_PIN, HIGH);
+
+  float target = noteHz(held[heldCount - 1]);
+  float tune = pow(2.0, ((analogRead(A0) - 512) / 512.0) / 12.0);   // +/- 1 semitone
+  target *= tune;
+
+  bool glide = (digitalRead(GLIDE_PIN) == LOW);
+  if (nowHz == 0 || !glide) nowHz = target;
+  else nowHz += (target - nowHz) * 0.06;      // slide toward the new note
+
+  float depth = analogRead(A1) / 1023.0 * 0.03;                 // up to +/- 3%
+  float vib = 1.0 + depth * sin(2.0 * PI * 5.5 * millis() / 1000.0);
+  unsigned int hz = (unsigned int)(nowHz * vib);
+  if (hz < 31) hz = 31;                       // tone() lowest frequency on a Nano
+  tone(SPK_PIN, hz);
+}
+`;
+if(typeof module!=="undefined")module.exports={boardSVG,PARTLIST,WIRELIST,SKETCH,STEPS};
+</script>
+
+<script>
+"use strict";
+if(typeof document!=="undefined"&&document.getElementById("kb")){
+const $=id=>document.getElementById(id);
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));
+  if(t==="build"&&!$("steps").innerHTML)buildSteps();
+  try{history.replaceState(null,"","#"+t)}catch(e){}
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- build / parts / wiring / code ---------- */
+function buildSteps(){
+  $("steps").innerHTML=STEPS.map((s,i)=>`<div class="card step"><h3><b>${i+1}</b>${s[0]}</h3><p>${s[1]}</p><ul>${s[2].map(x=>"<li>"+x+"</li>").join("")}</ul>${boardSVG(i+1)}</div>`).join("");
+}
+$("partsTbl").innerHTML="<tr><th>REF</th><th>QTY</th><th>PART</th><th>WHAT IT DOES</th><th>ABOUT</th></tr>"+PARTLIST.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td class="dim">${p[3]}</td><td>$${p[4].toFixed(2)}</td></tr>`).join("");
+$("ptotal").textContent=Math.round(PARTLIST.reduce((a,p)=>a+p[4],0));
+$("wireTbl").innerHTML="<tr><th>✔</th><th>GROUP</th><th>FROM</th><th>TO</th></tr>"+WIRELIST.map(w=>`<tr><td><input type="checkbox" style="width:24px;height:24px"></td><td class="dim">${w[0]}</td><td><b>${w[1]}</b></td><td>${w[2]}</td></tr>`).join("");
+$("code").textContent=SKETCH;
+$("copyCode").onclick=()=>{navigator.clipboard.writeText(SKETCH).then(()=>$("copyMsg").textContent="Copied ✔",()=>$("copyMsg").textContent="Copy blocked: use Download")};
+$("dlCode").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([SKETCH],{type:"text/plain"}));a.download="unisynth.ino";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("blockdiag").innerHTML=`<svg viewBox="0 0 1100 170" style="width:100%;height:auto;display:block" role="img" aria-label="Block diagram">
+${[["MIDI KEYBOARD","5-pin MIDI OUT",10,"#3b8cff"],["J1 + 6N138","light-coupled input",230,"#3b8cff"],["ARDUINO NANO","reads notes, makes square wave",450,"#1b5ca8"],["SOFTEN + VOLUME","R4 C1 C2 VR3",670,"#2fd36b"],["LM386 + SPEAKER","8Ω, 0.5 W",890,"#2fd36b"]].map(([a,b,x,c])=>`<rect x="${x}" y="40" width="200" height="90" rx="12" fill="#1c1f26" stroke="${c}" stroke-width="4"/><text x="${x+100}" y="80" fill="#fff" font-family="Arial" font-weight="800" font-size="17" text-anchor="middle">${a}</text><text x="${x+100}" y="106" fill="#aab" font-family="Arial" font-size="14" text-anchor="middle">${b}</text>`).join("")}
+${[210,430,650,870].map(x=>`<path d="M${x} 85 h18 m-8 -8 l8 8 l-8 8" stroke="#ffb547" stroke-width="4" fill="none"/>`).join("")}
+<text x="550" y="24" fill="#ffb547" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle">TUNE (A0) · VIBRATO (A1) · GLIDE (D2) ↓</text><text x="550" y="160" fill="#aab" font-family="Arial" font-size="14" text-anchor="middle">9 V battery → SW1 → Nano VIN (makes 5 V) and LM386</text></svg>`;
+
+/* ---------- synth params ---------- */
+const P={wave:"sawtooth",oct:0,detune:12,osc2:true,cutoff:2600,res:3,a:.01,d:.3,s:.6,r:.4,vib:0,echo:.24,mono:false,glide:false,vol:.7};
+let ac=null,bus,master,delay,fb,wet,comp,analyser,lfo,lfoGain,powered=false;
+const voices=new Map();  // note -> voice (poly)
+let monoV=null,monoHeld=[];
+const down=new Set(),sustained=new Set();
+let sustain=false,bendCents=0;
+
+function mtof(n){return 440*Math.pow(2,(n-69)/12)}
+function initAudio(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  bus=ac.createGain();bus.gain.value=1;
+  master=ac.createGain();master.gain.value=P.vol*P.vol;
+  delay=ac.createDelay(2);delay.delayTime.value=.33;fb=ac.createGain();fb.gain.value=.38;wet=ac.createGain();wet.gain.value=P.echo;
+  comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  analyser=ac.createAnalyser();analyser.fftSize=2048;
+  bus.connect(master);master.connect(comp);master.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(comp);
+  comp.connect(analyser);analyser.connect(ac.destination);
+  lfo=ac.createOscillator();lfo.frequency.value=5.5;lfoGain=ac.createGain();lfoGain.gain.value=P.vib*40;lfo.connect(lfoGain);lfo.start();
+}
+function setPower(on){
+  if(on&&!ac)initAudio();
+  powered=on;
+  if(!on&&typeof stopRec==="function"&&rec)stopRec();
+  if(ac){on?ac.resume():(allOff(),ac.suspend())}
+  $("power").setAttribute("aria-pressed",on);$("pled").classList.toggle("on",on);
+  document.querySelector(".face").style.filter=on?"":"brightness(.8)";
+  if(on)initMidi();else $("mtxt").textContent="MIDI: press power";
+}
+$("power").onclick=()=>setPower(!powered);
+
+function startVoice(note,vel){
+  const t=ac.currentTime,f=mtof(note+12*P.oct),peak=.28*vel;
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+P.a);g.gain.setTargetAtTime(peak*P.s,t+P.a,Math.max(P.d,.005)/3);
+  const filt=ac.createBiquadFilter();filt.type="lowpass";filt.frequency.value=P.cutoff;filt.Q.value=P.res;
+  const oscs=[];
+  const mk=(base,lvl)=>{const o=ac.createOscillator();o.type=P.wave;o.frequency.value=f;o.base=base;o.detune.value=base+bendCents;lfoGain.connect(o.detune);const og=ac.createGain();og.gain.value=lvl;o.connect(og);og.connect(filt);o.start(t);oscs.push(o);};
+  mk(0,P.osc2?.6:1);if(P.osc2)mk(P.detune,.6);
+  filt.connect(g);g.connect(bus);
+  return {note,g,filt,oscs,peak,dead:false};
+}
+function stopVoice(v){
+  if(!v||v.dead)return;v.dead=true;
+  const t=ac.currentTime,gg=v.g.gain;
+  if(gg.cancelAndHoldAtTime)gg.cancelAndHoldAtTime(t);else{const cur=gg.value;gg.cancelScheduledValues(t);gg.setValueAtTime(cur,t);}
+  gg.setTargetAtTime(0,t,Math.max(P.r,.01)/3);
+  const end=t+P.r*2+.1;v.oscs.forEach(o=>{try{o.stop(end)}catch(e){}});
+  setTimeout(()=>{try{v.g.disconnect()}catch(e){}},(P.r*2+.3)*1000);
+}
+function glideTo(v,note){
+  const t=ac.currentTime,f=mtof(note+12*P.oct);v.note=note;
+  v.oscs.forEach(o=>{o.frequency.cancelScheduledValues(t);o.frequency.setTargetAtTime(f,t,P.glide?.07:.002)});
+}
+function noteOn(n,vel=0.85){
+  if(!powered)setPower(true);
+  if(down.has(n)&&!sustained.has(n))return;
+  down.add(n);sustained.delete(n);keyLight(n,true);
+  if(P.mono){
+    monoHeld=monoHeld.filter(x=>x!==n);monoHeld.push(n);
+    if(monoV&&!monoV.dead)glideTo(monoV,n);else monoV=startVoice(n,vel);
+  }else{
+    if(voices.has(n))stopVoice(voices.get(n));
+    if(voices.size>=14){const first=voices.keys().next().value;stopVoice(voices.get(first));voices.delete(first);}
+    voices.set(n,startVoice(n,vel));
+  }
+}
+function noteOff(n,force){
+  if(!down.has(n))return;
+  if(sustain&&!force){sustained.add(n);return;}
+  down.delete(n);sustained.delete(n);keyLight(n,false);
+  if(!ac)return;
+  if(P.mono){
+    monoHeld=monoHeld.filter(x=>x!==n);
+    if(!monoHeld.length){stopVoice(monoV);monoV=null;}
+    else if(monoV&&monoV.note===n)glideTo(monoV,monoHeld[monoHeld.length-1]);
+  }else{stopVoice(voices.get(n));voices.delete(n);}
+}
+function allOff(){[...down].forEach(n=>noteOff(n,true));sustain=false;}
+function setSustain(on){sustain=on;if(!on)[...sustained].forEach(n=>noteOff(n,true));}
+function setBend(c){bendCents=c;if(!ac)return;const t=ac.currentTime;const vs=[...voices.values()];if(monoV)vs.push(monoV);vs.forEach(v=>v.oscs.forEach(o=>o.detune.setTargetAtTime(o.base+c,t,.01)));}
+
+function applyParam(k){
+  P[k]=val[k];
+  if(!ac)return;const t=ac.currentTime;const vs=[...voices.values()];if(monoV)vs.push(monoV);
+  if(k==="cutoff")vs.forEach(v=>v.filt.frequency.setTargetAtTime(P.cutoff,t,.02));
+  if(k==="res")vs.forEach(v=>v.filt.Q.setTargetAtTime(P.res,t,.02));
+  if(k==="wave")vs.forEach(v=>v.oscs.forEach(o=>o.type=P.wave));
+  if(k==="detune")vs.forEach(v=>v.oscs.forEach(o=>{if(o.base){o.base=P.detune;o.detune.setTargetAtTime(o.base+bendCents,t,.02)}}));
+  if(k==="vib")lfoGain.gain.setTargetAtTime(P.vib*40,t,.03);
+  if(k==="echo")wet.gain.setTargetAtTime(P.echo,t,.03);
+  if(k==="vol")master.gain.setTargetAtTime(P.vol*P.vol,t,.03);
+  if(k==="mono"){allOff();voices.forEach(stopVoice);voices.clear();stopVoice(monoV);monoV=null;monoHeld=[];}
+  if(k==="oct"){allOff();}
+}
+
+/* ---------- knobs + toggles ---------- */
+const val={},widgets={};
+function fmt(el,v){
+  const u=el.dataset.unit;
+  if(el.dataset.steps)return el.dataset.labels.split(",")[Math.round(v)];
+  if(u==="Hz")return v>=1000?(v/1000).toFixed(1)+" kHz":Math.round(v)+" Hz";
+  if(u==="s")return v<1?Math.round(v*1000)+" ms":v.toFixed(2)+" s";
+  if(u==="%")return Math.round(v/(+el.dataset.max)*100)+"%";
+  if(u==="Q")return v.toFixed(1);
+  return Math.round(v)+" "+u;
+}
+function makeKnob(el){
+  const steps=el.dataset.steps?el.dataset.steps.split(","):null;
+  const labels=steps?el.dataset.labels.split(","):null;
+  el.tabIndex=0;el.setAttribute("role","slider");el.setAttribute("aria-label",el.dataset.name);
+  let ticks="";const n=steps?steps.length:11;
+  for(let i=0;i<n;i++){const a=(-135+270*i/(n-1))*Math.PI/180,x1=56+Math.sin(a)*46,y1=56-Math.cos(a)*46,x2=56+Math.sin(a)*54,y2=56-Math.cos(a)*54;ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ddd" stroke-width="${i%5===0||steps?3:1.5}"/>`;}
+  el.innerHTML=`<div class="ring"><svg class="ticks" viewBox="0 0 112 112">${steps?"":ticks}</svg><div class="cap"></div><div class="ptrwrap" style="position:absolute;inset:18px;z-index:2"><i class="ptr"></i></div></div><div class="lbl">${el.dataset.name}</div><div class="val"></div>`;
+  const ring=el.querySelector(".ring");
+  if(steps){labels.forEach((l,i)=>{const a=(-135+270*i/(n-1))*Math.PI/180,s=document.createElement("span");s.className="pos";s.textContent=l;s.style.left=(50+Math.sin(a)*47)+"%";s.style.top=(50-Math.cos(a)*47)+"%";ring.appendChild(s);});el.querySelector(".ptrwrap").style.inset="24px";}
+  const def=+el.dataset.v;let norm=steps?def/(n-1):def;
+  const toVal=x=>{if(steps)return Math.round(x*(n-1));const mn=+el.dataset.min,mx=+el.dataset.max;return el.dataset.log?mn*Math.pow(mx/mn,x):mn+(mx-mn)*x;};
+  const set=(x,quiet)=>{
+    norm=Math.min(1,Math.max(0,x));if(steps)norm=Math.round(norm*(n-1))/(n-1);
+    const v=toVal(norm),k=el.dataset.p;
+    el.querySelector(".ptrwrap").style.transform=`rotate(${-135+270*norm}deg)`;
+    el.querySelector(".val").textContent=fmt(el,v);el.setAttribute("aria-valuetext",fmt(el,v));
+    val[k]=steps?(k==="oct"?+steps[v]:steps[v]):v;
+    if(!quiet)applyParam(k);else P[k]=val[k];
+  };
+  widgets[el.dataset.p]={set,get:()=>norm,steps:n,isStep:!!steps,def:steps?def/(n-1):def};
+  set(norm,true);
+  let sy=0,sn=0,moved=false,pid=null;
+  ring.addEventListener("pointerdown",e=>{e.preventDefault();el.focus();pid=e.pointerId;ring.setPointerCapture(pid);sy=e.clientY-e.clientX;sn=norm;moved=false;});
+  ring.addEventListener("pointermove",e=>{if(e.pointerId!==pid)return;const d=(sy-(e.clientY-e.clientX))/(e.shiftKey?900:220);if(Math.abs(d)>.01)moved=true;set(sn+d);});
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!moved&&steps){set(norm>=1-1e-6?0:norm+1/(n-1));click();}};
+  ring.addEventListener("pointerup",up);ring.addEventListener("pointercancel",()=>pid=null);
+  ring.addEventListener("wheel",e=>{e.preventDefault();set(norm+(e.deltaY<0?1:-1)*(steps?1/(n-1):.025));},{passive:false});
+  ring.addEventListener("dblclick",()=>set(widgets[el.dataset.p].def));
+  el.addEventListener("keydown",e=>{const st=steps?1/(n-1):.02;if(e.key==="ArrowUp"||e.key==="ArrowRight"){set(norm+st);e.preventDefault();e.stopPropagation();}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){set(norm-st);e.preventDefault();e.stopPropagation();}});
+}
+function click(){if(!ac||!powered)return;const t=ac.currentTime,b=ac.createBuffer(1,400,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<400;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/40)*.3;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(t);}
+document.querySelectorAll(".knob").forEach(makeKnob);
+document.querySelectorAll(".tog").forEach(b=>{
+  const k=b.dataset.p;val[k]=b.getAttribute("aria-pressed")==="true";P[k]=val[k];
+  widgets[k]={set:on=>{b.setAttribute("aria-pressed",on);val[k]=on;applyParam(k);}};
+  b.onclick=()=>{widgets[k].set(!val[k]);click();};
+});
+
+/* ---------- presets ---------- */
+const PRESETS={
+  lead:{wave:2/3,oct:.5,detune:.24,cutoff:.62,res:.18,a:.12,d:.45,s:.6,r:.45,vib:.25,echo:.3,osc2:true,mono:true,glide:true},
+  bass:{wave:1,oct:.25,detune:.1,cutoff:.38,res:.3,a:0,d:.35,s:.45,r:.25,vib:0,echo:0,osc2:true,mono:true,glide:false},
+  pad:{wave:2/3,oct:.5,detune:.3,cutoff:.5,res:.08,a:.85,d:.7,s:.85,r:.85,vib:.2,echo:.5,osc2:true,mono:false,glide:false},
+  organ:{wave:0,oct:.75,detune:0,cutoff:.9,res:0,a:.05,d:.3,s:1,r:.25,vib:.35,echo:.15,osc2:false,mono:false,glide:false},
+  pluck:{wave:1/3,oct:.5,detune:.12,cutoff:.55,res:.35,a:0,d:.4,s:0,r:.4,vib:0,echo:.45,osc2:true,mono:false,glide:false},
+};
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const pr=PRESETS[b.dataset.preset];for(const k in pr){if(typeof pr[k]==="boolean")widgets[k].set(pr[k]);else widgets[k].set(pr[k]);}if(!powered)setPower(true);click();});
+
+/* ---------- on-screen keyboard ---------- */
+let kbBase=48;const KB_OCT=3;
+const KEYMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,";":16,"'":17};
+const NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const keyEls=new Map();
+function drawKb(){
+  const kb=$("kb");kb.innerHTML="";keyEls.clear();
+  const whites=[];for(let n=kbBase;n<=kbBase+12*KB_OCT;n++)if(![1,3,6,8,10].includes(n%12))whites.push(n);
+  const W=100/whites.length;
+  const letter={};for(const[ch,o]of Object.entries(KEYMAP))letter[kbBase+12+o]=ch.toUpperCase();
+  whites.forEach((n,i)=>{const d=document.createElement("div");d.className="w";d.style.left=(i*W)+"%";d.style.width=W+"%";d.dataset.n=n;d.innerHTML=(n%12===0?`${NAMES[0]}${Math.floor(n/12)-1}`:"")+(letter[n]?`<small>${letter[n]}</small>`:"");kb.appendChild(d);keyEls.set(n,d);});
+  for(let n=kbBase;n<kbBase+12*KB_OCT;n++){if(![1,3,6,8,10].includes(n%12))continue;const wi=whites.indexOf(n-1);const d=document.createElement("div");d.className="b";d.style.left=((wi+1)*W-W*.32)+"%";d.style.width=(W*.64)+"%";d.dataset.n=n;d.textContent=letter[n]||"";kb.appendChild(d);keyEls.set(n,d);}
+  const nm=n=>"C"+(Math.floor(n/12)-1);$("octShow").textContent=`${nm(kbBase)} – ${nm(kbBase+12*KB_OCT)}`;
+  down.forEach(n=>keyLight(n,true));
+}
+function keyLight(n,on){const e=keyEls.get(n);if(e)e.classList.toggle("down",on);}
+const ptrNote=new Map();
+const kbEl=$("kb");
+function noteAt(x,y){const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest("#kb [data-n]")?+e.closest("[data-n]").dataset.n:null;}
+kbEl.addEventListener("pointerdown",e=>{e.preventDefault();kbEl.setPointerCapture(e.pointerId);const n=noteAt(e.clientX,e.clientY);if(n!==null){ptrNote.set(e.pointerId,n);noteOn(n,.5+.5*Math.min(1,(e.offsetY||200)/250));}});
+kbEl.addEventListener("pointermove",e=>{if(!ptrNote.has(e.pointerId))return;const n=noteAt(e.clientX,e.clientY),o=ptrNote.get(e.pointerId);if(n!==null&&n!==o){noteOff(o,true);ptrNote.set(e.pointerId,n);noteOn(n);}});
+const pUp=e=>{if(!ptrNote.has(e.pointerId))return;noteOff(ptrNote.get(e.pointerId));ptrNote.delete(e.pointerId);};
+kbEl.addEventListener("pointerup",pUp);kbEl.addEventListener("pointercancel",pUp);
+$("octDn").onclick=()=>{if(kbBase>24){kbBase-=12;drawKb();}};
+$("octUp").onclick=()=>{if(kbBase<72){kbBase+=12;drawKb();}};
+const compKeys=new Map();
+window.addEventListener("keydown",e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest("input,textarea"))return;
+  const k=e.key.toLowerCase();
+  if(k==="z"){$("octDn").click();return;}if(k==="x"){$("octUp").click();return;}
+  if(k in KEYMAP&&!compKeys.has(k)){const n=kbBase+12+KEYMAP[k];compKeys.set(k,n);noteOn(n);e.preventDefault();}
+});
+window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(compKeys.has(k)){noteOff(compKeys.get(k));compKeys.delete(k);}});
+window.addEventListener("blur",()=>{compKeys.forEach(n=>noteOff(n,true));compKeys.clear();});
+drawKb();
+
+/* ---------- MIDI ---------- */
+let midiAcc=null,mblink=0;
+function midiMsg(ev){
+  const [st,d1,d2]=ev.data,t=st&0xF0;
+  $("mled").classList.add("on");clearTimeout(mblink);mblink=setTimeout(()=>$("mled").classList.remove("on"),90);
+  if(t===0x90&&d2>0)noteOn(d1,.25+.75*d2/127);
+  else if(t===0x80||(t===0x90&&d2===0))noteOff(d1);
+  else if(t===0xE0)setBend(((d2<<7|d1)-8192)/8192*200);
+  else if(t===0xB0){
+    if(d1===64)setSustain(d2>=64);
+    else if(d1===1)widgets.vib.set(d2/127);
+    else if(d1===74)widgets.cutoff.set(d2/127);
+    else if(d1===71)widgets.res.set(d2/127);
+    else if(d1===7)widgets.vol.set(d2/127);
+    else if(d1===120||d1===123)allOff();
+  }
+}
+function listInputs(){
+  const names=[];midiAcc.inputs.forEach(i=>{i.onmidimessage=midiMsg;names.push(i.name);});
+  $("mtxt").textContent=names.length?"MIDI: "+names.join(", "):"MIDI: plug in a keyboard";
+}
+function initMidi(){
+  if(midiAcc){listInputs();return;}
+  if(!navigator.requestMIDIAccess){$("mtxt").textContent="MIDI: not in this browser (use Chrome/Edge)";return;}
+  $("mtxt").textContent="MIDI: asking permission…";
+  navigator.requestMIDIAccess().then(a=>{midiAcc=a;a.onstatechange=listInputs;listInputs();},()=>$("mtxt").textContent="MIDI: blocked (allow it in the address bar)");
+}
+
+/* ---------- record and download (same as the drum machine) ---------- */
+let rec=null,takeN=0;const MAXREC=600;
+function wavBlob(chs,sr){const ch=chs.length,n=chs[0].length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i));};
+  w(0,"RIFF");dv.setUint32(4,36+n*ch*2,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n*ch*2,true);
+  let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,chs[c][i]));dv.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}return new Blob([dv],{type:"audio/wav"});}
+function fmtT(sec){sec=Math.floor(sec);return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+function startRec(){
+  if(!powered)setPower(true);
+  const proc=ac.createScriptProcessor(4096,2,2),mute=ac.createGain();mute.gain.value=0;const chunks=[[],[]];let n=0;
+  proc.onaudioprocess=e=>{for(let c=0;c<2;c++)chunks[c].push(new Float32Array(e.inputBuffer.getChannelData(c)));n+=e.inputBuffer.length;};
+  analyser.connect(proc);proc.connect(mute);mute.connect(ac.destination);
+  rec={proc,mute,chunks,getN:()=>n,sr:ac.sampleRate};$("recBtn").innerHTML="&#9632; STOP RECORDING";$("recBtn").classList.add("live");
+}
+function stopRec(){
+  if(!rec)return;const r=rec;rec=null;try{analyser.disconnect(r.proc);r.proc.disconnect();r.mute.disconnect();}catch(e){}
+  r.proc.onaudioprocess=null;$("recBtn").innerHTML="&#9679; RECORD";$("recBtn").classList.remove("live");
+  const total=r.getN();if(total<r.sr*.3){$("recTime").textContent="0:00";return;}
+  const chs=r.chunks.map(list=>{const out=new Float32Array(total);let o=0;list.forEach(a=>{out.set(a,o);o+=a.length;});return out;});
+  let pk=0;chs.forEach(c=>{for(let i=0;i<c.length;i+=7){const v=Math.abs(c[i]);if(v>pk)pk=v;}});if(pk>1)chs.forEach(c=>{for(let i=0;i<c.length;i++)c[i]/=pk;});
+  const blob=wavBlob(chs,r.sr),url=URL.createObjectURL(blob),name="Uni-Synth-take-"+(++takeN)+".wav";
+  const row=document.createElement("div");row.className="take";
+  row.innerHTML='<span class="nm">Take '+takeN+' &nbsp; '+fmtT(total/r.sr)+' &nbsp; '+(blob.size/1048576).toFixed(1)+' MB</span><audio controls preload="metadata"></audio>';
+  row.querySelector("audio").src=url;const a=document.createElement("a");a.href=url;a.download=name;a.textContent="Download WAV";row.appendChild(a);
+  const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>{URL.revokeObjectURL(url);row.remove();};row.appendChild(del);
+  $("takes").insertBefore(row,$("takes").firstChild);
+}
+$("recBtn").onclick=()=>rec?stopRec():startRec();
+setInterval(()=>{if(rec){const sec=rec.getN()/rec.sr;$("recTime").textContent=fmtT(sec);if(sec>=MAXREC)stopRec();}},250);
+
+/* ---------- oscilloscope ---------- */
+const cv=$("scope"),cx=cv.getContext("2d");let buf=null;
+function scope(){
+  const w=cv.width,h=cv.height;cx.fillStyle="#031208";cx.fillRect(0,0,w,h);
+  cx.strokeStyle="#0b3a1b";cx.lineWidth=1;for(let x=0;x<=w;x+=w/10){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,h);cx.stroke();}for(let y=0;y<=h;y+=h/4){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke();}
+  cx.strokeStyle="#43ff8a";cx.lineWidth=3;cx.shadowColor="#43ff8a";cx.shadowBlur=8;cx.beginPath();
+  if(analyser&&powered){
+    if(!buf)buf=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(buf);
+    let s=0;for(let i=1;i<buf.length/2;i++)if(buf[i-1]<0&&buf[i]>=0){s=i;break;}
+    const N=900;for(let i=0;i<N;i++){const x=i/N*w,y=h/2-buf[s+i]*h*.9;i?cx.lineTo(x,y):cx.moveTo(x,y);}
+  }else{cx.moveTo(0,h/2);cx.lineTo(w,h/2);}
+  cx.stroke();cx.shadowBlur=0;requestAnimationFrame(scope);
+}
+scope();
+
+const h=(location.hash||"").slice(1);if(["play","build","parts","wiring","code"].includes(h))showTab(h);
+}
+</script>
+</body></html>

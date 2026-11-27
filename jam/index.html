@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam Room</title>
+<meta name="description" content="Play several Lambright instruments at once and record them together as one take: WAV or a video for X.">
+<style>
+:root{--bg:#07090f;--panel:#111624;--ink:#eef0f6;--dim:#9aa3b5;--acc:#ffb84d;--ok:#5fe08a;--line:#2a2e3d;--rec:#ff4d5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1600px;margin:0 auto;padding:6px 16px 40px}h1{margin:.3em 0 .1em}h1 span{color:var(--acc)}.dim{color:var(--dim)}
+button,select{font:inherit;background:#1b1f2c;color:var(--ink);border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+button:hover{background:#2b3250}button.on{background:var(--acc);color:#241400;font-weight:700;border-color:#c98a1f}
+.bar{position:sticky;top:0;z-index:20;background:#0b0e17ee;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#recBtn{min-width:150px;font-weight:800;font-size:1.05rem}#recBtn.live{background:var(--rec);color:#fff;border-color:#a8202e}
+.t{font-family:ui-monospace,monospace;font-size:1.2rem;color:var(--ok)}
+#meter{width:160px;height:14px;background:#1b1f2c;border-radius:7px;overflow:hidden;border:1px solid #3d4358}#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fe08a,#ffd84d 70%,#ff4d5e)}
+.grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.slot{position:relative;width:calc(50% - 6px);min-width:280px;max-width:100%}
+@media (max-width:900px){.slot{width:100%}}
+.grip{position:absolute;right:0;bottom:0;width:34px;height:34px;cursor:nwse-resize;z-index:6;touch-action:none;border-top-left-radius:10px;background:#ffb84d linear-gradient(135deg,transparent 45%,#241400 45%,#241400 52%,transparent 52%,transparent 64%,#241400 64%,#241400 71%,transparent 71%);opacity:.85}
+.grip:hover{opacity:1}.sz button{min-height:36px;padding:4px 10px;font-size:.85rem}
+#shield{display:none;position:fixed;inset:0;z-index:50;cursor:nwse-resize}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.slot .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.slot .hd b{color:var(--acc)}button.thru{min-height:40px}button.thru.on{background:#5ee0ff;color:#02222c;font-weight:700;border-color:#2a9bb5}.slot .hd label{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--dim)}.slot .hd input[type=range]{width:110px;accent-color:var(--acc)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#555;margin-right:5px;vertical-align:middle}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.st{font-size:.85rem;color:var(--dim)}
+iframe{width:100%;border:0;background:#000;display:block;flex:none}
+.takes .tk{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.takes a{color:var(--acc);font-weight:700;margin-right:14px}
+#err{display:none;background:#7a1010;color:#fff;border-radius:8px;padding:10px;margin:10px 0}
+</style></head><body><!--INSTR-NAV--><style>#inav{font:600 14px system-ui,Segoe UI,Roboto,sans-serif;background:#05060a;border-bottom:1px solid #2a2e3d;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:50}#inav b{color:#9aa3b5;font-weight:600;margin-right:4px}#inav a{color:#eef0f6;text-decoration:none;background:#1b1f2c;border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}#inav a:hover{background:#2b3250}#inav a.me{background:#ffb84d;color:#241400;border-color:#c98a1f}</style><nav id="inav"><b>Instruments:</b><a href="https://lambright.com/instruments/">All</a><a href="https://lambright.com/jam/">Jam Room</a><a href="https://lambright.com/drum/">Drum Machine</a><a href="https://lambright.com/drum/v2/">Drum v2</a><a href="https://lambright.com/synth/">Synth</a><a href="https://lambright.com/guitar/">Guitar</a><a href="https://lambright.com/bass/">Bass</a><a href="https://lambright.com/bassynth/">Bass Synth</a><a href="https://lambright.com/haunt/">Haunted Bass</a><a href="https://lambright.com/waters/">Waters Pieces</a><a href="https://lambright.com/tapepedal/">Tape Echo Pedal</a><a href="https://lambright.com/deeppit/">Deep Pit Fuzz</a><a href="https://lambright.com/granular/">Granular Looper</a><a href="https://lambright.com/metal/">Metal Noise Maker</a><a href="https://lambright.com/glow/">Studio Glow Preamp</a><a href="https://lambright.com/fuzz67/">Summer of '67 Fuzz</a><a href="https://lambright.com/crossroads/">Crossroads Overdrive</a><a href="https://lambright.com/unisynth/">Uni-Synth Kit</a><a href="https://lambright.com/modular/">Modular Synth</a><a href="https://lambright.com/doomfret/">Doom Fret</a><a href="https://lambright.com/pluckboard/">Pluckboard</a><a href="https://lambright.com/pentapoly/">Penta Poly</a><a href="https://lambright.com/fmsynth/">Orbit FM-4</a><a href="https://lambright.com/xylophone/">Xylophone</a><a href="https://lambright.com/gong/">Gong</a></nav><script>(function(){var p=location.pathname.replace(/index\.html$/,'');var m={'/drum/':0,'/drum/v2/':0,'/drum2/':0,'/synth/':0,'/guitar/':0,'/bass/':0,'/bassynth/':0,'/haunt/':0,'/waters/':0,'/tapepedal/':0,'/deeppit/':0,'/granular/':0,'/metal/':0,'/glow/':0,'/fuzz67/':0,'/crossroads/':0,'/unisynth/':0,'/modular/':0,'/doomfret/':0,'/pluckboard/':0,'/pentapoly/':0,'/fmsynth/':0,'/xylophone/':0,'/gong/':0,'/instruments/':0,'/jam/':0};var as=document.querySelectorAll('#inav a');for(var i=0;i<as.length;i++){var h=as[i].getAttribute('href').replace('https://lambright.com','');if(h===p||(p==='/drum2/'&&h==='/drum/v2/'))as[i].className='me';}})();</script><!--/INSTR-NAV-->
+
+<main>
+<div id="err"></div>
+<script>window.onerror=function(m,s,l){var b=document.getElementById("err");if(b){b.style.display="block";b.textContent="Something went wrong on this page: "+m+" (line "+l+"). Please tell Claude."}};</script>
+<h1>JAM <span>ROOM</span></h1>
+<p class="dim">Play several instruments at once and record them together as one take. To run instruments through the looper's grains, put the <b>Granular Looper</b> in a box and press <b>Into looper</b> on any other box (as many as you like). Each box holds one instrument. Drag the orange corner of a box to make it bigger or smaller, or use <b>Half</b> and <b>Full width</b>. Press <b>&#9654; Start / Play</b> on a box's top bar: it starts that instrument (drums and loops play by themselves) and the light on that bar turns <b>green</b> when the Jam Room hears it. When the lights you want are green, press <b>Record</b>. Set a loop going on one, a drum beat on another, and play over the top. Headphones are best.</p>
+
+<div class="bar">
+ <button id="recBtn">&#9679; Record</button><span class="t" id="time">0:00</span><span id="meter"><i id="mv"></i></span>
+ <span class="dim" id="hear">Hearing 0 instruments</span>
+ <label class="dim">Boxes <select id="nSlots"><option>2</option><option selected>3</option><option>4</option></select></label>
+ <span id="thruMsg" class="dim" style="flex-basis:100%;color:#ffd84d"></span>
+ <button id="resetSz" title="Put every box back to half width">Reset sizes</button> <label class="dim">All boxes height <select id="hSel"><option value="700">Medium</option><option value="1000">Tall</option><option value="1300" selected>Extra tall</option><option value="1700">Huge</option><option value="2200">Giant</option><option value="screen">Fill my screen</option></select></label>
+</div>
+
+<div class="grid" id="grid"></div><div id="shield"></div>
+
+<h2 style="color:var(--acc)">Your takes</h2>
+<div class="takes" id="takes"><p class="dim">Takes you record appear here, each with a <b>WAV</b> (sound only) and a <b>video for X</b> button. Takes stop by themselves at 2 minutes 20 seconds, the X limit.</p></div>
+</main>
+<script src="../shared/mp4-muxer.min.js"></script><script src="../shared/xvideo.js?v=3"></script>
+<script>
+"use strict";
+var INS=[['','(empty)'],['/drum/v2/','Drum Machine v2'],['/drum/','Drum Machine'],['/synth/','LS-1 Synth'],['/guitar/','Space Guitar'],['/bass/','Deep Bass'],['/bassynth/','Bass Synth'],['/haunt/','Haunted Bass Synth'],['/granular/','Granular Looper'],['/metal/','Heavy Metal Noise Maker'],['/waters/','Waters Pieces'],['/tapepedal/','Tape Echo Pedal'],['/deeppit/','Deep Pit Fuzz'],['/glow/','Studio Glow Preamp'],['/fuzz67/','Summer of \'67 Fuzz'],['/crossroads/','Crossroads Overdrive'],['/unisynth/','Uni-Synth Kit'],['/modular/','Modular Synth Board'],['/doomfret/','Doom Fret'],['/pluckboard/','Pluckboard'],['/pentapoly/','Penta Poly'],['/fmsynth/','Orbit FM-4'],['/xylophone/','Xylophone'],['/gong/','Gong']];
+var DEF=['/drum/v2/','/bassynth/','/granular/','/synth/'];
+// ?load=/a/,/b/ opens those instruments (used by the Uni-Synth's 'through the Granular Looper' button)
+try{var LQ=new URLSearchParams(location.search).get('load');if(LQ){var LA=LQ.split(',').filter(function(u){return INS.some(function(i){return i[0]&&i[0]===u;});}).slice(0,4);if(LA.length){DEF=LA;var NS=document.getElementById('nSlots');if(NS)NS.value=String(Math.max(2,LA.length));}}}catch(e){}
+// per instrument: [button that starts the sound, button that makes it play by itself, what to do next]
+var CTL={'/xylophone/':['','#demo','Plays a little tune. Tap the bars or use the laptop keys; hold Shift to roll.'],'/gong/':['','#demo','Plays a gong demo. Click the big gong or press Space; A to ; play the tuned gongs.'],'/pentapoly/':['','#demo','Plays a chord demo. Play the keys or your laptop keys; try Unison Lead or Glass Arp.'],'/fmsynth/':['','#demo','Plays an FM demo. Pick a preset and play the keys.'],'/pluckboard/':['','#demoBtn','Plays a guitar demo. Play the piano keys or the laptop keys to pluck the strings.'],'/doomfret/':['','#riffBtn','Plays a doom riff. Pluck the strings or use the laptop keys.'],'/modular/':['#power[aria-pressed=false]','#demo','Plays a sequencer demo. Pick another patch or play the keys.'],'/drum/v2/':['','#play','The beat plays by itself. Press Play again to stop.'],'/drum/':['','#play','The beat plays by itself. Press Play again to stop.'],
+ '/synth/':['','','Play it with its keys (click them, or click inside the box and use your computer keys).'],
+ '/guitar/':['','#padBtn','A backing pad plays. Play the guitar with its keys.'],'/bass/':['','#gBtn','A bass groove plays by itself.'],
+ '/bassynth/':['#go','','Sound is on. Play the keys (click inside the box first to use your computer keys).'],
+ '/haunt/':['#go','#drone','A haunting drone plays. Play notes over it with its keys.'],
+ '/granular/':['#go','#demo','The demo melody plays. Press LOOP inside to record it into a loop.'],
+ '/metal/':['','#play','It plays its own heavy riff.'],'/waters/':['','button[data-a=play]','The first piece plays by itself.'],
+ '/tapepedal/':['','#pl','A guitar lick plays through the echo.'],'/deeppit/':['','#riff','A bass riff plays through the fuzz.'],
+ '/glow/':['#go','#demo','The demo riff plays through the preamp. Press its footswitch to hear it on.'],'/fuzz67/':['#go','#demo','The demo riff plays through the fuzz. Press its footswitch to hear it on.'],
+ '/crossroads/':['#go','#demo','The demo riff plays through the overdrive. Press its footswitch to hear it on.'],
+ '/unisynth/':['#power[aria-pressed=false]','','Sound is on. Play its big keys (click inside the box first to use your computer keys) or a MIDI keyboard. Press Into looper to send it through the Granular Looper.']};
+function $(id){return document.getElementById(id);}
+var J=null; // parent mixer: {ctx,mix,an}
+function mixer(){if(J)return J;var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+ var mix=ctx.createGain(),an=ctx.createAnalyser();an.fftSize=1024;mix.connect(an);
+ var sp=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;mix.connect(sp);sp.connect(z);z.connect(ctx.destination);
+ sp.onaudioprocess=function(e){if(!rec)return;var b=e.inputBuffer;rec.L.push(new Float32Array(b.getChannelData(0)));rec.R.push(new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)));};
+ J={ctx:ctx,mix:mix,an:an,sp:sp};meterLoop();return J;}
+function resumeMixer(){var m=mixer();if(m.ctx.state!=='running')m.ctx.resume();}
+var slots=[];
+function makeSlot(i){var d=document.createElement('div');d.className='slot';
+ var sel='<select>'+INS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+'</select>';
+ d.innerHTML='<div class="hd"><span class="dot"></span><b>'+(i+1)+'</b> '+sel+'<button class="go">&#9654; Start / Play</button><button class="thru" style="display:none" title="Send this instrument through the Granular Looper">Into looper: off</button><span class="sz"><button data-w="half" title="Half width">Half</button><button data-w="full" title="Full width">Full width</button></span><label>Mix <input type="range" min="0" max="1.5" step="0.01" value="1"></label><span class="st">Pick an instrument</span></div><iframe allow="microphone; autoplay" title="Instrument '+(i+1)+'"></iframe><div class="grip" title="Drag to resize this box"></div>';
+ var s={el:d,thru:d.querySelector('button.thru'),go:d.querySelector('button.go'),sel:d.querySelector('select'),vol:d.querySelector('input'),dot:d.querySelector('.dot'),st:d.querySelector('.st'),fr:d.querySelector('iframe'),gain:null,hooked:0,url:''};
+ s.sel.onchange=function(){load(s,s.sel.value);};
+ s.go.onclick=function(){startIn(s);};
+ s.thru.onclick=function(){toggleThru(s);};
+ s.idx=i;[].forEach.call(d.querySelectorAll('.sz button'),function(b){b.onclick=function(){setSize(s,b.dataset.w==='full'?'100%':'calc(50% - 6px)',null);};});
+ grip(s,d.querySelector('.grip'));
+ var sv=loadSize(i);if(sv){if(sv.w)d.style.width=sv.w;if(sv.h)s.hSet=sv.h;}
+ s.vol.oninput=function(){if(s.gain&&!isOn(s))s.gain.gain.value=+s.vol.value;};
+ s.fr.addEventListener('load',function(){patch(s);});
+ s.fr.style.height=(s.hSet||hVal())+'px';
+ return s;}
+// ---- resizing: corner handle (mouse or touch) + Half / Full width buttons; sizes remembered in this browser
+function loadSize(i){try{return JSON.parse(localStorage.getItem('jam-size2-'+i)||'null');}catch(e){return null;}}
+function saveSize(s){try{localStorage.setItem('jam-size2-'+s.idx,JSON.stringify({w:s.el.style.width||'',h:parseInt(s.fr.style.height)||0}));}catch(e){}}
+function hVal(){var v=$('hSel').value;return v==='screen'?Math.max(500,window.innerHeight-60):+v;}
+function setSize(s,w,h){if(w!=null)s.el.style.width=w;if(h!=null){s.fr.style.height=Math.max(220,h)+'px';}saveSize(s);}
+function grip(s,g){var sh=$('shield');
+ g.addEventListener('pointerdown',function(e){e.preventDefault();var r=s.el.getBoundingClientRect(),gw=$('grid').getBoundingClientRect().width,x0=e.clientX,y0=e.clientY,w0=r.width,h0=s.fr.getBoundingClientRect().height;
+  sh.style.display='block';try{g.setPointerCapture(e.pointerId);}catch(x){}
+  function mv(ev){var w=Math.max(280,Math.min(gw,w0+ev.clientX-x0)),h=Math.max(220,h0+ev.clientY-y0);s.el.style.width=w+'px';s.fr.style.height=h+'px';}
+  function up(){sh.style.display='none';[sh,g].forEach(function(t){t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);});saveSize(s);}
+  [sh,g].forEach(function(t){t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);});});}
+function load(s,url){if(T.gr===s)unroute();else if(isOn(s))routeOff(s);s.ctxs=[];s.url=url;s.hooked=0;s.dot.className='dot';if(s.gain){try{s.gain.disconnect();}catch(e){}s.gain=null;}countHear();
+ if(!url){s.fr.removeAttribute('src');s.st.textContent='Pick an instrument';return;}
+ s.st.textContent='Loading...';s.fr.src='..'+url+'?jam=2';}
+// add a copy of everything the instrument sends to its speakers into the Jam Room mixer
+function patch(s){var W;try{W=s.fr.contentWindow;if(!W||!W.AudioNode)return;}catch(e){s.st.textContent='Cannot listen to this page';return;}
+ if(!s.url)return;
+ if(W.__jamPatched)return;W.__jamPatched=1;
+ var proto=W.AudioNode.prototype,orig=proto.connect;
+ proto.connect=function(dest){
+  try{if(dest&&W.AudioDestinationNode&&dest instanceof W.AudioDestinationNode){var c=this.context;
+   if(c&&c.createMediaStreamDestination&&!(W.OfflineAudioContext&&c instanceof W.OfflineAudioContext)){
+    if(!c.__jam){c.__jam=c.createMediaStreamDestination();c.__spk=c.createGain();orig.call(c.__spk,dest);hookStream(s,c.__jam.stream,c);}
+    orig.call(this,c.__jam);orig.call(this,c.__spk);return dest;}}}catch(e){s.st.textContent='Problem connecting: '+e.message;}
+  return orig.apply(this,arguments);};
+ s.st.textContent='Press \u25B6 Start / Play on this bar';
+ // scroll the box so the instrument's own controls are in view
+ try{var c=CTL[s.url]||[],q=c[0]||c[1];var el=q&&W.document.querySelector(q);if(el)el.scrollIntoView({block:'start'});}catch(e){}}
+function startIn(s){resumeMixer();if(!s.url){s.st.textContent='Pick an instrument first';return;}
+ var W;try{W=s.fr.contentWindow;}catch(e){}if(!W||!W.document){s.st.textContent='Still loading, try again';return;}
+ var c=CTL[s.url]||['','',''],did=0;
+ try{if(c[0]){var a=W.document.querySelector(c[0]);if(a){a.click();did++;}}
+  if(c[1]){var b=W.document.querySelector(c[1]);if(b){setTimeout(function(){b.click();},c[0]?150:0);did++;}}}catch(e){s.st.textContent='Problem: '+e.message;return;}
+ setTimeout(function(){s.st.textContent=(s.hooked?'\u2714 Jam Room hears it. ':'Waiting for sound... ')+(c[2]||'');},400);}
+function hookStream(s,stream,c){var m=mixer();resumeMixer();s.ctxs=s.ctxs||[];if(c)s.ctxs.push(c);
+ if(!s.gain){s.gain=m.ctx.createGain();s.gain.gain.value=+s.vol.value;s.gain.connect(m.mix);}
+ var src=m.ctx.createMediaStreamSource(stream);src.connect(s.gain);
+ s.hooked++;s.dot.className='dot ok';T.on.forEach(function(r){if(r.s===s&&c)routeCtx(r,c);});var c=CTL[s.url]||[];s.st.textContent='\u2714 Jam Room hears it. '+(c[2]||'');countHear();}
+function countHear(){fillThru();var n=slots.filter(function(s){return s.hooked>0&&s.url;}).length;$('hear').textContent='Hearing '+n+' instrument'+(n===1?'':'s');}
+function build(){var n=+$('nSlots').value,g=$('grid');
+ while(slots.length<n){var s=makeSlot(slots.length);slots.push(s);g.appendChild(s.el);s.sel.value=DEF[slots.length-1]||'';load(s,s.sel.value);}
+ while(slots.length>n){var x=slots.pop();if(x.gain){try{x.gain.disconnect();}catch(e){}}x.el.remove();}countHear();}
+$('nSlots').onchange=function(){unroute();build();};
+$('resetSz').onclick=function(){slots.forEach(function(s){setSize(s,'calc(50% - 6px)',hVal());});};
+$('hSel').onchange=function(){slots.forEach(function(s){setSize(s,null,hVal());});};
+// unlock the mixer on the first click anywhere on this page
+document.addEventListener('pointerdown',function(){resumeMixer();},{once:true});
+window.addEventListener('blur',function(){if(J&&J.ctx.state!=='running')J.ctx.resume();});
+// ---- play boxes THROUGH the Granular Looper (any number at once)
+var T={gr:null,bus:null,on:[]};   // on = list of {s, nodes}
+function grSlot(){for(var i=0;i<slots.length;i++)if(slots[i].url==='/granular/')return slots[i];return null;}
+function isOn(s){return T.on.some(function(r){return r.s===s;});}
+function fillThru(){slots.forEach(function(x){if(!x.thru)return;var show=x.url&&x.url!=='/granular/';x.thru.style.display=show?'':'none';
+ x.thru.className=isOn(x)?'thru on':'thru';x.thru.textContent=isOn(x)?'Into looper: ON':'Into looper: off';});}
+function routeCtx(r,c){if(!T.bus||!c.__jam)return;r.cs=r.cs||[];if(r.cs.indexOf(c)>=0)return;r.cs.push(c);var n=T.bus.context.createMediaStreamSource(c.__jam.stream);n.connect(T.bus);r.nodes.push(n);if(c.__spk)c.__spk.gain.value=0;}
+function routeOff(s){T.on=T.on.filter(function(r){if(r.s!==s)return true;r.nodes.forEach(function(n){try{n.disconnect();}catch(e){}});
+ (s.ctxs||[]).forEach(function(c){if(c.__spk)c.__spk.gain.value=1;});if(s.gain)s.gain.gain.value=+s.vol.value;return false;});fillThru();msgThru();}
+function unroute(){T.on.slice().forEach(function(r){routeOff(r.s);});T.gr=null;T.bus=null;}
+function msgThru(){var m=$('thruMsg');if(!T.on.length){m.textContent='';return;}
+ m.textContent='Playing through the Granular Looper: '+T.on.map(function(r){return r.s.sel.options[r.s.sel.selectedIndex].text;}).join(' + ')+'. Their own direct sound is off. Use the looper\'s MIX knob for plain sound versus grains, and LOOP to loop them.';}
+function toggleThru(s){resumeMixer();if(isOn(s)){routeOff(s);return;}
+ var g=grSlot(),m=$('thruMsg');
+ if(!g){m.textContent='Put the Granular Looper in one of the boxes first.';return;}
+ if(T.gr!==g||!T.bus){var bus=null;try{var GW=g.fr.contentWindow;bus=GW.__jamIn&&GW.__jamIn();}catch(e){m.textContent='Could not reach the Granular Looper: '+e.message;return;}
+  if(!bus){m.textContent='The Granular Looper box is still loading (or is an old copy: press Ctrl + Shift + R). Try again in a moment.';return;}T.gr=g;T.bus=bus;}
+ var r={s:s,nodes:[]};T.on.push(r);if(s.gain)s.gain.gain.value=0;
+ if(!s.ctxs||!s.ctxs.length)startIn(s);
+ (s.ctxs||[]).forEach(function(c){routeCtx(r,c);});fillThru();msgThru();}
+// recording
+var rec=null,takeN=0;
+$('recBtn').onclick=function(){resumeMixer();if(rec)stopRec();else startRec();};
+function startRec(){rec={L:[],R:[],t0:Date.now(),names:slots.filter(function(s){return s.url&&s.hooked;}).map(function(s){return s.sel.options[s.sel.selectedIndex].text;})};
+ $('recBtn').innerHTML='&#9632; Stop';$('recBtn').className='live';
+ rec.tick=setInterval(function(){var t=(Date.now()-rec.t0)/1000;$('time').textContent=Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2);if(t>=140)stopRec();},250);}
+function flat(a){var n=0,i;for(i=0;i<a.length;i++)n+=a[i].length;var o=new Float32Array(n),p=0;for(i=0;i<a.length;i++){o.set(a[i],p);p+=a[i].length;}return o;}
+function wav(L,R,sr){var n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),p=0;function s(t){for(var i=0;i<t.length;i++)v.setUint8(p++,t.charCodeAt(i));}
+ s('RIFF');v.setUint32(p,36+n*4,true);p+=4;s('WAVEfmt ');v.setUint32(p,16,true);p+=4;v.setUint16(p,1,true);p+=2;v.setUint16(p,2,true);p+=2;v.setUint32(p,sr,true);p+=4;v.setUint32(p,sr*4,true);p+=4;v.setUint16(p,4,true);p+=2;v.setUint16(p,16,true);p+=2;s('data');v.setUint32(p,n*4,true);p+=4;
+ for(var i=0;i<n;i++){var a=Math.max(-1,Math.min(1,L[i])),c=Math.max(-1,Math.min(1,R[i]));v.setInt16(p,a*32767,true);p+=2;v.setInt16(p,c*32767,true);p+=2;}return new Blob([b],{type:'audio/wav'});}
+function dl(blob,name,text){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent=text;return a;}
+function stopRec(){if(!rec)return;var r=rec;rec=null;clearInterval(r.tick);$('recBtn').innerHTML='&#9679; Record';$('recBtn').className='';
+ var L=flat(r.L),R=flat(r.R),sr=J.ctx.sampleRate;takeN++;var n=takeN;
+ if(takeN===1)$('takes').innerHTML='';
+ var tk=document.createElement('div');tk.className='tk';var secs=(L.length/sr);
+ tk.innerHTML='<b>Take '+n+'</b> <span class="dim">'+secs.toFixed(1)+' s'+(r.names.length?' &middot; '+r.names.join(' + '):'')+'</span><br>';
+ $('takes').insertBefore(tk,$('takes').firstChild);
+ var pk=0;for(var i=0;i<L.length;i+=5)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
+ if(pk<1e-4){tk.appendChild(document.createTextNode('This take is silent: press Start sound inside each instrument first, so its light turns green.'));return;}
+ tk.appendChild(dl(wav(L,R,sr),'jam-room-take-'+n+'.wav','Download WAV'));
+ var vb=document.createElement('button');vb.textContent='Make video for X';var msg=document.createElement('span');msg.className='dim';msg.style.marginLeft='10px';tk.appendChild(vb);tk.appendChild(msg);
+ vb.onclick=function(){vb.disabled=true;msg.textContent='Building the video...';
+  if(!window.XVideo){msg.textContent='Video builder did not load; reload the page.';vb.disabled=false;return;}
+  XVideo.supported(sr).then(function(ok){if(!ok)throw new Error('This browser cannot build video. Use Chrome on a computer.');
+   return XVideo.make({L:L,R:R,sampleRate:sr,title:'JAM ROOM',subtitle:(r.names.join(' + ')||'Lambright instruments')+'  |  lambright.com/jam',credit:'Wayne Lambright',style:'bars',
+    theme:{bg:'#05060a',bg2:'#1b2133',acc:'#ffb84d',acc2:'#ff7a3d',title:'#ffffff',text:'#aab3c5',titleFont:'bold 64px sans-serif'},
+    onProgress:function(p){msg.textContent='Building the video... '+Math.round(p*100)+'%';},onStatus:function(t){msg.textContent=t;}});})
+  .then(function(blob){msg.textContent='';tk.appendChild(dl(blob,'jam-room-take-'+n+'-for-X.mp4','Download video for X (.mp4, '+Math.round(blob.size/1024)+' KB)'));vb.remove();})
+  .catch(function(e){msg.textContent='Video failed: '+e.message;vb.disabled=false;});};}
+function meterLoop(){var a=new Float32Array(J.an.fftSize);(function f(){requestAnimationFrame(f);J.an.getFloatTimeDomainData(a);var m=0;for(var i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));$('mv').style.width=Math.min(100,m*100)+'%';})();}
+build();
+</script>
+</body></html>

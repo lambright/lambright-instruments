@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haunted Bass Synth</title>
+<style>
+:root{--acc:#8b5cf6;--glow:#c4b5fd;--dim:#9a93ad;--ok:#5eead4}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d1430,#07060b 60%);color:#e9e5f3;font:17px/1.5 system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+h1{margin:0 0 4px;letter-spacing:.08em;font-family:Georgia,serif;font-weight:400} h1 span{color:var(--glow);text-shadow:0 0 18px #8b5cf6}
+p{color:var(--dim)} .card{background:rgba(20,16,32,.85);border:1px solid #2c2442;border-radius:12px;padding:14px 16px;margin:14px 0}
+button,select,a.btn{font:inherit;background:#1e1830;color:#e9e5f3;border:1px solid #42375f;border-radius:10px;padding:10px 16px;min-height:46px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;margin:3px}
+button.on{background:var(--acc);border-color:#6d3fe0;color:#fff;box-shadow:0 0 14px rgba(139,92,246,.5)}
+button.rec{background:#7f1d1d;border-color:#b91c1c}button.rec.on{background:#dc2626}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px}
+label{display:block;font-size:14px;color:var(--dim)} label b{float:right;color:var(--ok);font-family:ui-monospace,monospace;font-weight:400}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+#kbw{overflow-x:auto;padding-bottom:6px}
+#kb{position:relative;height:210px;touch-action:none;user-select:none;-webkit-user-select:none}
+.w,.b{position:absolute;top:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;padding-bottom:6px;cursor:pointer}
+.w{height:210px;background:linear-gradient(#d9d3e6,#a89fc0);border:1px solid #0a0812;color:#2a2340}
+.b{height:128px;background:linear-gradient(#2a2340,#0d0a16);border:1px solid #000;color:#8f86a8;z-index:2}
+.w.down{background:linear-gradient(#c4b5fd,#7c3aed);color:#fff}.b.down{background:linear-gradient(#7c3aed,#3b1d80)}
+canvas{width:100%;height:110px;background:#040308;border-radius:8px;display:block}
+.v{color:var(--ok);font-family:ui-monospace,monospace}
+#err{display:none;background:#7a1010;color:#fff;border-radius:8px;padding:10px;margin:10px 0}
+</style></head><body><!--INSTR-NAV--><style>#inav{font:600 14px system-ui,Segoe UI,Roboto,sans-serif;background:#05060a;border-bottom:1px solid #2a2e3d;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:50}#inav b{color:#9aa3b5;font-weight:600;margin-right:4px}#inav a{color:#eef0f6;text-decoration:none;background:#1b1f2c;border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}#inav a:hover{background:#2b3250}#inav a.me{background:#ffb84d;color:#241400;border-color:#c98a1f}</style><nav id="inav"><b>Instruments:</b><a href="https://lambright.com/instruments/">All</a><a href="https://lambright.com/jam/">Jam Room</a><a href="https://lambright.com/drum/">Drum Machine</a><a href="https://lambright.com/drum/v2/">Drum v2</a><a href="https://lambright.com/synth/">Synth</a><a href="https://lambright.com/guitar/">Guitar</a><a href="https://lambright.com/bass/">Bass</a><a href="https://lambright.com/bassynth/">Bass Synth</a><a href="https://lambright.com/haunt/">Haunted Bass</a><a href="https://lambright.com/waters/">Waters Pieces</a><a href="https://lambright.com/tapepedal/">Tape Echo Pedal</a><a href="https://lambright.com/deeppit/">Deep Pit Fuzz</a><a href="https://lambright.com/granular/">Granular Looper</a><a href="https://lambright.com/metal/">Metal Noise Maker</a><a href="https://lambright.com/glow/">Studio Glow Preamp</a><a href="https://lambright.com/fuzz67/">Summer of '67 Fuzz</a><a href="https://lambright.com/crossroads/">Crossroads Overdrive</a><a href="https://lambright.com/unisynth/">Uni-Synth Kit</a><a href="https://lambright.com/modular/">Modular Synth</a><a href="https://lambright.com/doomfret/">Doom Fret</a><a href="https://lambright.com/pluckboard/">Pluckboard</a><a href="https://lambright.com/pentapoly/">Penta Poly</a><a href="https://lambright.com/fmsynth/">Orbit FM-4</a><a href="https://lambright.com/xylophone/">Xylophone</a><a href="https://lambright.com/gong/">Gong</a></nav><script>(function(){var p=location.pathname.replace(/index\.html$/,'');var m={'/drum/':0,'/drum/v2/':0,'/drum2/':0,'/synth/':0,'/guitar/':0,'/bass/':0,'/bassynth/':0,'/haunt/':0,'/waters/':0,'/tapepedal/':0,'/deeppit/':0,'/granular/':0,'/metal/':0,'/glow/':0,'/fuzz67/':0,'/crossroads/':0,'/unisynth/':0,'/modular/':0,'/doomfret/':0,'/pluckboard/':0,'/pentapoly/':0,'/fmsynth/':0,'/xylophone/':0,'/gong/':0,'/instruments/':0,'/jam/':0};var as=document.querySelectorAll('#inav a');for(var i=0;i<as.length;i++){var h=as[i].getAttribute('href').replace('https://lambright.com','');if(h===p||(p==='/drum2/'&&h==='/drum/v2/'))as[i].className='me';}})();</script><!--/INSTR-NAV-->
+<main>
+<div id="err"></div>
+<script>window.onerror=function(m,s,l){var b=document.getElementById("err");if(b){b.style.display="block";b.textContent="Something went wrong on this page: "+m+" (line "+l+"). Please tell Claude."}};</script>
+<h1>HAUNTED <span>BASS SYNTH</span></h1>
+<p>Deep bass and dark, slow-moving tones. Every note is a stack of detuned waves with a sub-octave underneath, pushed through a slowly breathing filter, a long cathedral reverb and a dark echo. Hold a few low notes and let them drift. Headphones or a good speaker are best: a lot of this lives below 60 Hz.</p>
+
+<div class="card">
+ <div><button id="go" class="on">Start sound</button>
+ <select id="preset"></select>
+ <button id="drone">Drone: OFF</button> <button id="hold">Hold: OFF</button> <button id="panic">Silence</button>
+ <span style="margin-left:6px">Octave</span> <button id="oM">&minus;</button><b class="v" id="oV">1</b><button id="oP">+</button></div>
+ <p id="pdesc" style="margin:6px 0 0"></p>
+</div>
+
+<div class="card"><div class="grid" id="knobs"></div></div>
+
+<div class="card">
+ <div id="kbw"><div id="kb"></div></div>
+ <p style="margin:6px 0 0;font-size:.9rem">Computer keys: <b>Z S X D C V G B H N J M</b> = lower octave, <b>Q 2 W 3 E R 5 T 6 Y 7 U</b> = next octave, <b>I</b> = top C. A USB MIDI keyboard works too.</p>
+ <canvas id="sc" width="1200" height="110" style="margin-top:10px"></canvas>
+</div>
+
+<div class="card">
+ <b>Record, save and share</b>
+ <p style="margin:4px 0 8px;font-size:.92rem">Press Record, play, press Stop. Each take gets a player, <b>Download WAV</b>, and <b>Make video for X</b> (an MP4 that X.com accepts, first 140 seconds). Download the takes you want to keep: they live in this tab only.</p>
+ <button class="rec" id="recBtn">&#9679; Record</button> <span class="v" id="recTime">0:00</span> <span id="fmtMsg" style="color:var(--dim);font-size:.9rem"></span>
+ <div id="takes"></div>
+</div>
+<p style="font-size:.85rem">Original sounds made live in your browser. Nothing here is a recording.</p>
+
+<script src="../shared/mp4-muxer.min.js"></script><script src="../shared/xvideo.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const PRESETS=[
+ {n:'Abyss',d:'A bottomless bass with a slow breath in the filter.',k:{dark:.28,haunt:.45,att:.25,rel:.55,sub:.8,det:.35,verb:.45,echo:.25,wind:.15,grit:.2}},
+ {n:'Cathedral',d:'Huge stone room. Low organ-like tones that hang in the air.',k:{dark:.42,haunt:.3,att:.45,rel:.8,sub:.6,det:.2,verb:.85,echo:.15,wind:.1,grit:.05}},
+ {n:'Wraith',d:'Wide, wobbling detune and a crying high echo above the bass.',k:{dark:.5,haunt:.85,att:.35,rel:.7,sub:.55,det:.75,verb:.6,echo:.55,wind:.25,grit:.15}},
+ {n:'Graveyard wind',d:'Cold wind under deep, slow notes.',k:{dark:.22,haunt:.6,att:.6,rel:.85,sub:.7,det:.4,verb:.7,echo:.3,wind:.7,grit:.1}},
+ {n:'Dread',d:'Gritty, close and menacing. Short echo, low growl.',k:{dark:.35,haunt:.5,att:.05,rel:.35,sub:.9,det:.5,verb:.3,echo:.35,wind:.1,grit:.7}}];
+const KN=[['dark','DARKNESS (filter)'],['haunt','HAUNT (slow movement)'],['att','SWELL (attack)'],['rel','FADE (release)'],['sub','SUB OCTAVE'],['det','DETUNE (width)'],['verb','REVERB'],['echo','ECHO'],['wind','WIND'],['grit','GRIT'],['vol','VOLUME']];
+const K={vol:.7};Object.assign(K,PRESETS[0].k);
+KN.forEach(([id,name])=>{const d=document.createElement('div');d.innerHTML='<label>'+name+' <b id="v_'+id+'"></b></label><input type="range" min="0" max="1000" id="k_'+id+'">';$('knobs').appendChild(d);
+ const inp=d.querySelector('input');inp.value=Math.round(K[id]*1000);inp.oninput=()=>{K[id]=inp.value/1000;show();apply();};});
+function show(){KN.forEach(([id])=>{$('v_'+id).textContent=Math.round(K[id]*100)+'%';$('k_'+id).value=Math.round(K[id]*1000);});}
+PRESETS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Preset: '+p.n;$('preset').appendChild(o);});
+$('preset').onchange=()=>{const p=PRESETS[+$('preset').value];Object.assign(K,p.k);$('pdesc').textContent=p.d;show();apply();};
+$('pdesc').textContent=PRESETS[0].d;show();
+// ---------- audio graph ----------
+let ctx=null,G={};
+function impulse(sec,decay){const sr=ctx.sampleRate,n=Math.floor(sr*sec),b=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){lp=lp*.7+(Math.random()*2-1)*.3;d[i]=lp*Math.pow(1-i/n,decay);}}return b;}
+function curve(k){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}return c;}
+function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();
+ G.bus=ctx.createGain();G.filt=ctx.createBiquadFilter();G.filt.type='lowpass';G.filt2=ctx.createBiquadFilter();G.filt2.type='lowpass';
+ G.lfo=ctx.createOscillator();G.lfo.frequency.value=.08;G.lfoG=ctx.createGain();G.lfo.connect(G.lfoG);G.lfoG.connect(G.filt.frequency);G.lfoG.connect(G.filt2.frequency);G.lfo.start();
+ G.ws=ctx.createWaveShaper();G.ws.oversample='2x';
+ G.dry=ctx.createGain();G.verb=ctx.createConvolver();G.verb.buffer=impulse(7,2.4);G.verbG=ctx.createGain();
+ G.dl=ctx.createDelay(3);G.dl.delayTime.value=.62;G.dlfb=ctx.createGain();G.dllp=ctx.createBiquadFilter();G.dllp.type='lowpass';G.dllp.frequency.value=900;G.dlG=ctx.createGain();
+ G.master=ctx.createGain();G.comp=ctx.createDynamicsCompressor();G.comp.threshold.value=-16;G.comp.ratio.value=6;G.an=ctx.createAnalyser();G.an.fftSize=2048;
+ G.bus.connect(G.filt);G.filt.connect(G.filt2);G.filt2.connect(G.ws);G.ws.connect(G.dry);G.ws.connect(G.verb);G.ws.connect(G.dl);
+ G.verb.connect(G.verbG);G.dl.connect(G.dllp);G.dllp.connect(G.dlfb);G.dlfb.connect(G.dl);G.dllp.connect(G.dlG);G.dlG.connect(G.verb);G.dlG.connect(G.master);
+ G.dry.connect(G.master);G.verbG.connect(G.master);G.master.connect(G.comp);G.comp.connect(G.an);G.an.connect(ctx.destination);
+ G.msd=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(G.msd)G.an.connect(G.msd);
+ // wind
+ const nb=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),nd=nb.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;nd[i]=(b0+b1+b2+w*.1848)*.12;}
+ G.wind=ctx.createBufferSource();G.wind.buffer=nb;G.wind.loop=true;G.wbp=ctx.createBiquadFilter();G.wbp.type='bandpass';G.wbp.Q.value=2.5;G.wbp.frequency.value=500;
+ G.wl=ctx.createOscillator();G.wl.frequency.value=.11;G.wlg=ctx.createGain();G.wlg.gain.value=320;G.wl.connect(G.wlg);G.wlg.connect(G.wbp.frequency);G.wl.start();
+ G.wG=ctx.createGain();G.wind.connect(G.wbp);G.wbp.connect(G.wG);G.wG.connect(G.verb);G.wG.connect(G.master);G.wind.start();
+ apply();draw();}
+function apply(){if(!ctx)return;const t=ctx.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.08);
+ const cut=60*Math.pow(2,K.dark*6.2);s(G.filt.frequency,cut);s(G.filt2.frequency,cut*1.6);s(G.filt.Q,1.2+K.haunt*5);
+ s(G.lfoG.gain,cut*.7*K.haunt);s(G.lfo.frequency,.04+K.haunt*.2);
+ G.ws.curve=curve(1+K.grit*12);
+ s(G.dry.gain,1-K.verb*.45);s(G.verbG.gain,K.verb*1.6);s(G.dlfb.gain,.25+K.echo*.6);s(G.dlG.gain,K.echo*.8);
+ s(G.wG.gain,K.wind*.55);s(G.master.gain,Math.pow(K.vol,1.5)*1.2);
+ Object.values(voices).forEach(v=>tune(v));}
+// ---------- voices ----------
+const voices={};let oct=1,hold=false,droneOn=false,droneV=[];
+function tune(v){const t=ctx.currentTime,dc=6+K.det*28;v.o2.detune.setTargetAtTime(dc,t,.1);v.o3.detune.setTargetAtTime(-dc,t,.1);v.sg.gain.setTargetAtTime(K.sub*.9,t,.1);v.wob.gain.setTargetAtTime(K.haunt*9,t,.1);}
+function voiceOn(midi,key){init();ctx.resume();if(voices[key])voiceOff(key,true);
+ const t=ctx.currentTime,f=hz(midi),g=ctx.createGain(),mix=ctx.createGain();mix.gain.value=.22;
+ const o1=ctx.createOscillator(),o2=ctx.createOscillator(),o3=ctx.createOscillator(),os=ctx.createOscillator(),sg=ctx.createGain();
+ o1.type='sawtooth';o2.type='sawtooth';o3.type='square';os.type='sine';[o1,o2,o3].forEach(o=>{o.frequency.value=f;o.connect(mix);});os.frequency.value=f/2;os.connect(sg);sg.connect(g);mix.connect(g);
+ const wl=ctx.createOscillator(),wob=ctx.createGain();wl.frequency.value=.3+Math.random()*.4;wl.connect(wob);[o1,o2,o3].forEach(o=>wob.connect(o.detune));
+ const a=.01+K.att*K.att*4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+a);g.connect(G.bus);
+ [o1,o2,o3,os,wl].forEach(o=>o.start(t));
+ const v={o1,o2,o3,os,wl,g,sg,wob,all:[o1,o2,o3,os,wl]};voices[key]=v;tune(v);return v;}
+function voiceOff(key,fast){const v=voices[key];if(!v)return;delete voices[key];const t=ctx.currentTime,r=fast?.03:(.05+K.rel*K.rel*7);
+ v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.setTargetAtTime(0,t,r/4);v.all.forEach(o=>{try{o.stop(t+r+.2);}catch(e){}});}
+// ---------- keyboard ----------
+const kb=$('kb'),NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],BLACK=[1,3,6,8,10],KEYS=[],WW=46;
+function midiOf(i){return 12*(oct+1)+i;}
+(function build(){let wx=0;for(let i=0;i<=36;i++){const pc=i%12,isB=BLACK.includes(pc),d=document.createElement('div');d.className=isB?'b':'w';d.dataset.i=i;
+ if(isB){d.style.left=(wx-WW*0.32)+'px';d.style.width=(WW*0.64)+'px';}else{d.style.left=wx+'px';d.style.width=(WW-2)+'px';d.textContent=pc===0?'C':'';wx+=WW;}
+ kb.appendChild(d);KEYS.push(d);}kb.style.width=wx+'px';})();
+function label(){KEYS.forEach((d,i)=>{if(i%12===0)d.textContent='C'+(oct+Math.floor(i/12));});$('oV').textContent=oct;}
+label();
+function press(i,src){const key='k'+i;KEYS[i].classList.add('down');voiceOn(midiOf(i),key);}
+function release(i){KEYS[i].classList.remove('down');if(!hold)voiceOff('k'+i);}
+const ptr={};
+kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.w,.b');if(!el)return;e.preventDefault();const i=+el.dataset.i;ptr[e.pointerId]=i;press(i);});
+kb.addEventListener('pointermove',e=>{if(!(e.pointerId in ptr))return;const el=document.elementFromPoint(e.clientX,e.clientY);const k=el&&el.closest&&el.closest('.w,.b');if(!k)return;const i=+k.dataset.i;if(i!==ptr[e.pointerId]){release(ptr[e.pointerId]);ptr[e.pointerId]=i;press(i);}});
+function up(e){if(!(e.pointerId in ptr))return;release(ptr[e.pointerId]);delete ptr[e.pointerId];}
+window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);kb.addEventListener('contextmenu',e=>e.preventDefault());
+const KM={z:0,s:1,x:2,d:3,c:4,v:5,g:6,b:7,h:8,n:9,j:10,m:11,q:12,'2':13,w:14,'3':15,e:16,r:17,'5':18,t:19,'6':20,y:21,'7':22,u:23,i:24};const kd={};
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;const i=KM[e.key.toLowerCase()];if(i===undefined||kd[i])return;kd[i]=1;press(i);});
+window.addEventListener('keyup',e=>{const i=KM[e.key.toLowerCase()];if(i===undefined||!kd[i])return;delete kd[i];release(i);});
+try{if(navigator.requestMIDIAccess){navigator.requestMIDIAccess().then(a=>{a.inputs.forEach(inp=>{inp.onmidimessage=m=>{const s=m.data[0]&240,n=m.data[1],v=m.data[2];if(s===144&&v>0){init();voiceOn(n,'m'+n);}else if(s===128||(s===144&&v===0)){if(!hold)voiceOff('m'+n);}};});}).catch(()=>{});}}catch(e){}
+// ---------- buttons ----------
+$('go').onclick=function(){init();ctx.resume();this.textContent='Sound on';};
+$('oM').onclick=()=>{if(oct>0){oct--;label();}};$('oP').onclick=()=>{if(oct<3){oct++;label();}};
+$('hold').onclick=function(){hold=!hold;this.textContent='Hold: '+(hold?'ON':'OFF');this.className=hold?'on':'';if(!hold){Object.keys(voices).forEach(k=>{if(k[0]==='k'){const i=+k.slice(1);if(!KEYS[i].classList.contains('down'))voiceOff(k);}else if(k[0]==='m')voiceOff(k);});}};
+$('drone').onclick=function(){init();ctx.resume();droneOn=!droneOn;this.textContent='Drone: '+(droneOn?'ON':'OFF');this.className=droneOn?'on':'';
+ if(droneOn){voiceOn(12*(oct+1),'d1');voiceOn(12*(oct+1)+7,'d2');voiceOn(12*(oct+1)-12,'d3');}else{['d1','d2','d3'].forEach(k=>voiceOff(k));}};
+$('panic').onclick=()=>{if(!ctx)return;Object.keys(voices).forEach(k=>voiceOff(k,true));KEYS.forEach(d=>d.classList.remove('down'));droneOn=false;$('drone').textContent='Drone: OFF';$('drone').className='';};
+// ---------- recorder ----------
+let rec=null,takeN=0;
+function pickMime(){if(typeof MediaRecorder==='undefined')return '';const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const m of L){try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}}return '';}
+const vcan=document.createElement('canvas');vcan.width=1280;vcan.height=720;const vx=vcan.getContext('2d');
+const motes=Array.from({length:70},()=>({x:Math.random()*1280,y:Math.random()*720,r:1+Math.random()*3,s:.2+Math.random()*.6}));
+function drawVid(){const t=(Date.now()-rec.t0)/1000;const g=vx.createRadialGradient(640,360,40,640,360,760);g.addColorStop(0,'#1d1430');g.addColorStop(1,'#030206');vx.fillStyle=g;vx.fillRect(0,0,1280,720);
+ motes.forEach(m=>{m.y-=m.s;m.x+=Math.sin(t*.5+m.r)*.3;if(m.y<0){m.y=720;m.x=Math.random()*1280;}vx.fillStyle='rgba(196,181,253,'+(.15+m.r*.06)+')';vx.beginPath();vx.arc(m.x,m.y,m.r,0,6.3);vx.fill();});
+ const d=new Float32Array(G.an.fftSize);G.an.getFloatTimeDomainData(d);vx.strokeStyle='#c4b5fd';vx.lineWidth=3;vx.shadowColor='#8b5cf6';vx.shadowBlur=18;vx.beginPath();
+ for(let i=0;i<=360;i++){const a=i/360*Math.PI*2,v=d[Math.floor(i/360*(d.length-1))],r=170+v*160;const x=640+Math.cos(a)*r,y=360+Math.sin(a)*r;i?vx.lineTo(x,y):vx.moveTo(x,y);}vx.stroke();vx.shadowBlur=0;
+ vx.fillStyle='#e9e5f3';vx.font='54px Georgia,serif';vx.textAlign='center';vx.fillText('HAUNTED BASS SYNTH',640,90);vx.font='24px sans-serif';vx.fillStyle='#9a93ad';vx.fillText(PRESETS[+$('preset').value].n+'  |  lambright.com/haunt',640,680);vx.textAlign='left';
+ vx.fillText(Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2),40,680);}
+function wavBlob(L,R,sr){const n=L.length,ab=new ArrayBuffer(44+n*4),v=new DataView(ab);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+ let o=44;for(let i=0;i<n;i++){for(const x0 of [L[i],R[i]]){const x=Math.max(-1,Math.min(1,x0));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}}return new Blob([ab],{type:'audio/wav'});}
+function flat(chs){let n=0;chs.forEach(c=>n+=c.length);const o=new Float32Array(n);let p=0;chs.forEach(c=>{o.set(c,p);p+=c.length;});return o;}
+function link(blob,name,label,hot){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.className='btn';a.textContent=label+' ('+Math.max(1,Math.round(blob.size/1024))+' KB)';if(hot){a.style.background='#8b5cf6';a.style.color='#fff';}return a;}
+function startRec(){init();ctx.resume();const sp=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;const L=[],R=[];let n=0;
+ sp.onaudioprocess=e=>{L.push(new Float32Array(e.inputBuffer.getChannelData(0)));R.push(new Float32Array(e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):e.inputBuffer.getChannelData(0)));n+=e.inputBuffer.length;};
+ G.an.connect(sp);sp.connect(z);z.connect(ctx.destination);
+ rec={sp,z,L,R,getN:()=>n,sr:ctx.sampleRate};
+ $('fmtMsg').textContent='';
+ $('recBtn').innerHTML='&#9632; Stop';$('recBtn').className='rec on';
+ rec.tick=setInterval(()=>{const s=rec.getN()/rec.sr;$('recTime').textContent=Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2);if(s>=600)stopRec();},250);}
+function stopRec(){if(!rec)return;const r=rec;rec=null;clearInterval(r.tick);try{G.an.disconnect(r.sp);r.sp.disconnect();r.z.disconnect();}catch(e){}r.sp.onaudioprocess=null;
+ $('recBtn').innerHTML='&#9679; Record';$('recBtn').className='rec';
+ if(r.getN()<r.sr*0.3){$('recTime').textContent='0:00';return;}
+ takeN++;const tn=takeN,LL=flat(r.L),RR=flat(r.R),sr=r.sr,secs=LL.length/sr;
+ let pk=0;for(let i=0;i<LL.length;i+=7){const v=Math.max(Math.abs(LL[i]),Math.abs(RR[i]));if(v>pk)pk=v;}if(pk>1){for(let i=0;i<LL.length;i++){LL[i]/=pk;RR[i]/=pk;}}
+ const tk=document.createElement('div');tk.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;padding:8px 10px;border:1px solid #2a2440;border-radius:10px;background:#0b0912';
+ const wav=wavBlob(LL,RR,sr),url=URL.createObjectURL(wav);
+ tk.innerHTML='<b>Take '+tn+'</b><span>'+Math.floor(secs/60)+':'+('0'+Math.floor(secs%60)).slice(-2)+' &nbsp; '+(wav.size/1048576).toFixed(1)+' MB</span><audio controls preload="metadata"></audio>';tk.querySelector('audio').src=url;
+ tk.appendChild(link(wav,'haunted-bass-'+tn+'.wav','Download WAV'));
+ const preset=PRESETS[+$('preset').value].n;
+ const xb=document.createElement('button');xb.className='btn';xb.textContent='Make video for X';xb.style.cssText='background:#c4b5fd;color:#000;font-weight:700';
+ xb.onclick=()=>{xb.remove();xvid(tk,LL,RR,sr,{title:'HAUNTED BASS SYNTH',subtitle:preset+'  |  lambright.com/haunt',credit:'Wayne Lambright',style:'bars',theme:{bg:'#030206',bg2:'#1d1430',acc:'#c4b5fd',title:'#e9e5f3',text:'#9a93ad'}},'haunted-bass-'+tn);};
+ tk.appendChild(xb);
+ const del=document.createElement('button');del.className='btn';del.textContent='Delete';del.onclick=()=>{URL.revokeObjectURL(url);tk.remove();};tk.appendChild(del);
+ $('takes').insertBefore(tk,$('takes').firstChild);}
+async function xvid(box,L,R,sr,opt,name){
+ const st=document.createElement('span');st.style.cssText='opacity:.85;font-size:.9rem';box.appendChild(st);
+ let ok=false;try{ok=!!(window.XVideo&&await window.XVideo.supported(sr));}catch(e){}
+ if(!ok){st.textContent='This browser cannot build an MP4 for X. Try Chrome on a computer.';return;}
+ const max=Math.floor(139.5*sr);if(L.length>max){L=L.subarray(0,max);R=R.subarray(0,max);}
+ st.textContent='Building MP4 for X... 0%';
+ try{const blob=await window.XVideo.make(Object.assign({L:L,R:R,sampleRate:sr,onStatus:function(s){st.textContent=s;},onProgress:function(p){st.textContent='Building MP4 for X... '+Math.round(p*100)+'%';}},opt));
+  st.textContent='';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.mp4';a.className='btn';a.textContent='Download video for X (.mp4, '+Math.max(1,Math.round(blob.size/1024))+' KB)';a.style.background=opt.theme.acc;a.style.color='#000';a.style.fontWeight='700';box.appendChild(a);
+  const v=document.createElement('video');v.controls=true;v.src=a.href;v.style.cssText='display:block;max-width:100%;margin-top:8px;border-radius:8px;flex-basis:100%';box.appendChild(v);}
+ catch(e){st.textContent='Could not build the MP4 ('+e.message+').';}}
+
+$('recBtn').onclick=()=>{if(rec)stopRec();else startRec();};
+// ---------- scope ----------
+function draw(){const c=$('sc'),x=c.getContext('2d'),b=new Float32Array(G.an.fftSize);
+ (function f(){x.fillStyle='rgba(4,3,8,.35)';x.fillRect(0,0,c.width,c.height);G.an.getFloatTimeDomainData(b);x.strokeStyle='#c4b5fd';x.lineWidth=2;x.beginPath();
+ for(let i=0;i<c.width;i++){const y=c.height/2-b[Math.floor(i/c.width*b.length)]*c.height*.9;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();if(rec)drawVid();requestAnimationFrame(f);})();}
+})();
+</script>
+</main></body></html>

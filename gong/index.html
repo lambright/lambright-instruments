@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gong</title>
+<meta name="description" content="Strike a giant gong in your browser: a crashing tam-tam, a pitch-bending opera gong, a humming bossed gong and a set of tuned gongs to play like a keyboard. Record and make a video for X.">
+<style>
+:root{--bg:#0f0c08;--panel:#1d1710;--panel2:#2a2117;--ink:#f7efe0;--dim:#b5a587;--line:#43362a;--acc:#e8b04b;--acc2:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#2c1f12 0,#0f0c08 70%) fixed;color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+.wrap{max-width:none;margin:0 auto;padding:12px 16px 40px;transform-origin:0 0}
+h1{margin:4px 0 0;font:800 36px/1.1 Georgia,serif;letter-spacing:.12em;color:var(--acc)}
+.sub{color:var(--dim);margin:2px 0 12px;max-width:900px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;margin-bottom:10px}
+.grp{display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+button{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button.on{background:var(--acc);color:#2a1700;border-color:var(--acc);font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{accent-color:var(--acc);width:130px}
+.main{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#gongbox{flex:1 1 520px;background:linear-gradient(#1b140c,#0b0906);border:1px solid var(--line);border-radius:14px;padding:8px;touch-action:none}
+#gong{display:block;width:100%;height:520px;cursor:crosshair}
+.side{flex:1 1 300px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+#set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sg{width:76px;height:76px;border-radius:50%;cursor:pointer;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:11px;font-weight:700;color:#2a1700;
+ background:radial-gradient(circle at 50% 45%,#ffe7a3 0 12%,#c48b2c 14% 22%,#e0ab4c 24% 60%,#9a6a1c 62% 70%,#5a3c10 72%);box-shadow:0 4px 10px #000a;transition:transform .05s}
+.sg .lk{position:absolute;top:4px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+.sg.hit{transform:scale(.94);filter:brightness(1.4)}
+.recbtn{background:#c62828;border-color:#8e1a1a;color:#fff;font-weight:700}
+.recbtn.live{background:#ff3b30;animation:p 1s infinite}@keyframes p{50%{opacity:.6}}
+.take{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.take a{color:var(--acc);font-weight:700}
+.take .xv{background:#ffb84d;color:#241400;border-color:#c98a1f;font-weight:700}
+#jamLink{text-decoration:none;display:inline-flex;align-items:center;font:700 14px system-ui;color:#fff;background:#5a3cc9;border:2px solid #8f7bff;border-radius:8px;padding:7px 12px}
+.help{color:var(--dim);font-size:14px}.help b{color:var(--ink)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px;color:var(--ink)}
+.sizebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px;font:700 14px system-ui;color:#9aa3b5}
+.sizebar button{padding:4px 12px;font-size:14px}.sizebar button.on{outline:3px solid #ffb84d}
+#selftest{white-space:pre-wrap;background:#000;color:#9f9;padding:10px;font:12px monospace;display:none}
+@media (max-width:700px){#gong{height:340px}}
+</style>
+</head>
+<body><!--INSTR-NAV--><style>#inav{font:600 14px system-ui,Segoe UI,Roboto,sans-serif;background:#05060a;border-bottom:1px solid #2a2e3d;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:50}#inav b{color:#9aa3b5;font-weight:600;margin-right:4px}#inav a{color:#eef0f6;text-decoration:none;background:#1b1f2c;border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}#inav a:hover{background:#2b3250}#inav a.me{background:#ffb84d;color:#241400;border-color:#c98a1f}</style><nav id="inav"><b>Instruments:</b><a href="https://lambright.com/instruments/">All</a><a href="https://lambright.com/jam/">Jam Room</a><a href="https://lambright.com/drum/">Drum Machine</a><a href="https://lambright.com/drum/v2/">Drum v2</a><a href="https://lambright.com/synth/">Synth</a><a href="https://lambright.com/guitar/">Guitar</a><a href="https://lambright.com/bass/">Bass</a><a href="https://lambright.com/bassynth/">Bass Synth</a><a href="https://lambright.com/haunt/">Haunted Bass</a><a href="https://lambright.com/waters/">Waters Pieces</a><a href="https://lambright.com/tapepedal/">Tape Echo Pedal</a><a href="https://lambright.com/deeppit/">Deep Pit Fuzz</a><a href="https://lambright.com/granular/">Granular Looper</a><a href="https://lambright.com/metal/">Metal Noise Maker</a><a href="https://lambright.com/glow/">Studio Glow Preamp</a><a href="https://lambright.com/fuzz67/">Summer of '67 Fuzz</a><a href="https://lambright.com/crossroads/">Crossroads Overdrive</a><a href="https://lambright.com/unisynth/">Uni-Synth Kit</a><a href="https://lambright.com/modular/">Modular Synth</a><a href="https://lambright.com/doomfret/">Doom Fret</a><a href="https://lambright.com/pluckboard/">Pluckboard</a><a href="https://lambright.com/pentapoly/">Penta Poly</a><a href="https://lambright.com/fmsynth/">Orbit FM-4</a><a href="https://lambright.com/xylophone/">Xylophone</a><a href="https://lambright.com/gong/">Gong</a></nav><script>(function(){var p=location.pathname.replace(/index\.html$/,'');var m={'/drum/':0,'/drum/v2/':0,'/drum2/':0,'/synth/':0,'/guitar/':0,'/bass/':0,'/bassynth/':0,'/haunt/':0,'/waters/':0,'/tapepedal/':0,'/deeppit/':0,'/granular/':0,'/metal/':0,'/glow/':0,'/fuzz67/':0,'/crossroads/':0,'/unisynth/':0,'/modular/':0,'/doomfret/':0,'/pluckboard/':0,'/pentapoly/':0,'/fmsynth/':0,'/xylophone/':0,'/gong/':0,'/instruments/':0,'/jam/':0};var as=document.querySelectorAll('#inav a');for(var i=0;i<as.length;i++){var h=as[i].getAttribute('href').replace('https://lambright.com','');if(h===p||(p==='/drum2/'&&h==='/drum/v2/'))as[i].className='me';}})();</script><!--/INSTR-NAV-->
+<div class="wrap">
+<h1>GONG</h1>
+<p class="sub">Strike the big gong anywhere on its face: near the middle for a deep boom, near the edge for a bright crash. Hit it again while it rings to build a roar. The small tuned gongs play like a keyboard.</p>
+
+<div class="bar">
+ <div class="grp"><span class="lbl">Big gong</span><div class="seg" id="types"></div></div>
+ <div class="grp"><span class="lbl">Size</span><div class="seg" id="sizes"></div></div>
+ <div class="grp"><span class="lbl">Beater</span><div class="seg" id="beaters"></div></div>
+ <div class="grp"><span class="lbl">Room</span><input type="range" id="room" min="0" max="1" step="0.01" value="0.35"></div>
+ <div class="grp"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></div>
+</div>
+
+<div class="main">
+ <div id="gongbox"><canvas id="gong" aria-label="The big gong: click or tap to strike"></canvas></div>
+ <div class="side">
+  <div class="panel">
+   <div class="lbl" style="margin-bottom:8px">Tuned gong set (laptop keys A S D F G H J K L ;)</div>
+   <div id="set"></div>
+   <div class="seg" style="margin-top:10px;justify-content:center" id="scales"></div>
+  </div>
+  <div class="panel">
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <button id="damp">✋ DAMP (Esc)</button>
+    <button id="roll">Roll: off</button>
+    <button id="demo">&#9654; PLAY A DEMO</button>
+    <button id="midi">Connect MIDI keyboard</button>
+   </div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
+    <a id="jamLink" href="https://www.lambright.com/jam/?load=/gong/,/modular/">&#127899; JAM WITH THE MODULAR SYNTH (drums!)</a>
+    <button id="recBtn" class="recbtn">&#9679; RECORD</button><span id="recTime" style="font:700 16px monospace;color:var(--acc)">0:00</span>
+   </div>
+   <div id="takes"></div>
+  </div>
+ </div>
+</div>
+
+<div class="help">
+<b>Big gong:</b> click or tap it, or press <kbd>Space</kbd> (middle) and <kbd>B</kbd> (edge). Hold the mouse or <kbd>Space</kbd> with Roll on for a building tremolo roar. <kbd>Esc</kbd> or DAMP grabs the gong to stop it.<br>
+<b>Gong types:</b> the <b>Tam-tam</b> is a flat gong whose roar swells after the hit; the <b>Opera gong</b> slides its pitch after you strike it; the <b>Bossed gong</b> has a raised centre and hums a note with a slow wave in it.<br>
+<b>Tuned gongs:</b> click them or press <kbd>A</kbd> to <kbd>;</kbd>. A MIDI keyboard plays them too (the lowest C strikes the big gong). Choose a five-note scale below the set.
+</div>
+<div id="selftest"></div>
+</div>
+
+<script src="../shared/mp4-muxer.min.js"></script><script src="../shared/xvideo.js?v=3"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TYPES={tam:{n:'Tam-tam'},opera:{n:'Opera gong'},boss:{n:'Bossed gong'}};
+const SIZES={s:{n:'Small',f:2.0,len:.55},m:{n:'Medium',f:1.0,len:1},l:{n:'Huge',f:.55,len:1.6}};
+const BEATERS={soft:{n:'Soft felt',bright:.45},med:{n:'Medium',bright:.7},hard:{n:'Hard',bright:1}};
+const SCALES={penta:{n:'Pentatonic',s:[0,2,4,7,9]},pelog:{n:'Pelog-style',s:[0,1,3,7,8]},minor:{n:'Minor pentatonic',s:[0,3,5,7,10]}};
+const S={type:'tam',size:'m',beater:'med',scale:'penta',room:.35,vol:.8,roll:false};
+let ac=null,M=null;
+function impulse(c){const sr=c.sampleRate,len=Math.floor(sr*4),b=c.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let s=ch*101+5;for(let i=0;i<len;i++){s=(s*9301+49297)%233280;d[i]=(s/233280*2-1)*Math.pow(1-i/len,3);}}return b;}
+function buildMaster(c){const m={};m.bus=c.createGain();m.damp=c.createGain();m.vol=c.createGain();m.conv=c.createConvolver();m.conv.buffer=impulse(c);m.rev=c.createGain();
+ m.comp=c.createDynamicsCompressor();m.comp.threshold.value=-12;m.comp.ratio.value=5;m.an=c.createAnalyser();m.an.fftSize=2048;
+ m.bus.connect(m.damp);m.damp.connect(m.vol);m.damp.connect(m.rev);m.rev.connect(m.conv);m.conv.connect(m.vol);m.vol.connect(m.comp);m.comp.connect(m.an);m.an.connect(c.destination);return m;}
+function applyMaster(){if(!M)return;const t=ac.currentTime;M.vol.gain.setTargetAtTime(S.vol,t,.02);M.rev.gain.setTargetAtTime(S.room,t,.02);}
+function initAudio(){if(ac){if(ac.state==='suspended')ac.resume();return;}ac=new (window.AudioContext||window.webkitAudioContext)();M=buildMaster(ac);applyMaster();}
+/* ---------- sound: additive synthesis rendered into buffers (cached) ---------- */
+const cache=new Map();
+function rnd(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function makeParts(kind,size,base,r){
+ const parts=[];
+ if(kind==='tam'){ // many inharmonic partials; high ones bloom late (the "swell")
+  for(let i=0;i<48;i++){const f=base*(1+Math.pow(r(),1.6)*60)*(1+.002*(r()-.5));const hi=Math.min(1,Math.log2(f/base)/6);
+   parts.push({f,a:(.6+.4*r())*Math.pow(f/base,-.45),att:.02+hi*hi*1.6*size.len*(.6+.6*r()),dec:size.len*(7-hi*4)*(.7+.6*r()),bend:0,pan:r()*2-1});}}
+ else if(kind==='opera'){ // pitched gong whose partials glide up after the strike
+  [[1,1],[1.52,.5],[2.08,.45],[2.74,.3],[3.4,.22],[4.3,.15],[5.6,.1],[6.9,.07]].forEach(([k,a])=>parts.push({f:base*2*k,a,att:.004,dec:1.8*size.len*(1.2-k*.08),bend:.12+.03*k,pan:(r()-.5)*.6}));}
+ else { // bossed gong: strong fundamental with a slow beat (two close tones) + a few overtones
+  [[1,1,0],[1,.8,1.6],[2.01,.35,0],[2.75,.2,0],[3.02,.18,.8],[4.2,.08,0],[5.4,.05,0]].forEach(([k,a,beat])=>parts.push({f:base*k+beat,a,att:.008,dec:(k<1.5?5.5:2.2)*size.len,bend:0,pan:(r()-.5)*.5}));}
+ return parts;}
+function render(sr,kind,size,base,seconds){
+ const len=Math.floor(sr*seconds),L=new Float32Array(len),R=new Float32Array(len),r=rnd(kind.length*977+Math.round(base*13));
+ const parts=makeParts(kind,size,base,r);
+ const step=1/sr;
+ for(const p of parts){if(p.f>17000)continue;const pl=Math.sqrt((1-p.pan)/2),pr=Math.sqrt((1+p.pan)/2),aL=p.a*pl,aR=p.a*pr;
+  const na=Math.max(1,Math.floor(p.att*sr)),k=Math.exp(-step/p.dec);
+  let nmax=Math.min(len,na+Math.ceil(Math.log(1e-4)/Math.log(k)));
+  if(p.bend){let ph=r()*6.283;for(let n=0;n<nmax;n++){const t=n*step,env=(n<na?(1-Math.cos(Math.PI*n/na))/2:Math.pow(k,n-na));ph+=6.283185*p.f*(1+p.bend*(1-Math.exp(-t*3)))*step;const v=Math.sin(ph)*env;L[n]+=v*aL;R[n]+=v*aR;}continue;}
+  // fast sine by recurrence: y[n] = 2cos(w) y[n-1] - y[n-2]
+  const w=6.283185*p.f*step,c2=2*Math.cos(w),ph=r()*6.283;let y1=Math.sin(ph),y2=Math.sin(ph-w),env=0;
+  for(let n=0;n<nmax;n++){const y=c2*y1-y2;y2=y1;y1=y;env=n<na?(1-Math.cos(Math.PI*n/na))/2:(n===na?1:env*k);L[n]+=y*env*aL;R[n]+=y*env*aR;}}
+ let pk=0;for(let n=0;n<len;n++)pk=Math.max(pk,Math.abs(L[n]),Math.abs(R[n]));const sc=pk?.7/pk:1,fade=Math.floor(sr*.3);
+ for(let n=0;n<len;n++){const f=n>len-fade?(len-n)/fade:1;L[n]*=sc*f;R[n]*=sc*f;}
+ return [L,R];}
+function secsFor(kind,size){return kind==='tam'?Math.min(14,9*size.len+2):kind==='opera'?Math.min(8,4*size.len+1.5):Math.min(12,8*size.len+1);}
+/* native renderer: the browser's audio engine builds the sound in the background (fast, no freezing) */
+async function renderNative(kind,sizeKey,base){const size=SIZES[sizeKey],secs=secsFor(kind,size),sr=44100,oc=new OfflineAudioContext(2,Math.floor(sr*secs),sr);
+ const parts=makeParts(kind,size,base,rnd(kind.length*977+Math.round(base*13)));
+ const mg=oc.createChannelMerger(2),busL=oc.createGain(),busR=oc.createGain(),xL=oc.createGain(),xR=oc.createGain();xL.gain.value=xR.gain.value=.45;
+ busL.connect(mg,0,0);busR.connect(mg,0,1);busL.connect(xL);xL.connect(mg,0,1);busR.connect(xR);xR.connect(mg,0,0);mg.connect(oc.destination);
+ for(const p of parts){if(p.f>17000)continue;const o=oc.createOscillator();o.frequency.value=p.f;if(p.bend)o.frequency.setTargetAtTime(p.f*(1+p.bend),0,1/3);
+  const g=oc.createGain();g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(p.a,p.att);g.gain.setTargetAtTime(0,p.att,p.dec);
+  o.connect(g);g.connect(p.pan<0?busL:busR);o.start(0);o.stop(Math.min(secs,p.att+p.dec*5.5));}
+ const buf=await oc.startRendering();let pk=0;for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));}
+ const sc=pk?.7/pk:1,fade=Math.floor(sr*.3);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch),n=d.length;for(let i=0;i<n;i++)d[i]*=sc*(i>n-fade?(n-i)/fade:1);}
+ return buf;}
+const pending=new Map();
+function want(kind,sizeKey,base){const key=kind+'|'+sizeKey+'|'+base.toFixed(2);if(cache.has(key))return Promise.resolve(cache.get(key));
+ if(!pending.has(key))pending.set(key,renderNative(kind,sizeKey,base).then(b=>{cache.set(key,b);pending.delete(key);return b;}));return pending.get(key);}
+const BIGBASE={tam:42,opera:180,boss:65};
+/* play a buffer: position on the gong sets brightness (edge = brighter), beater too */
+function play(c,dest,buf,vel,edge,bright,t){const s=c.createBufferSource();s.buffer=buf;const lp=c.createBiquadFilter();lp.type='lowpass';
+ lp.frequency.value=600+Math.pow(bright*.6+edge*.6,2)*9000;lp.frequency.setTargetAtTime(400+bright*3000,t+.05,.8);
+ const hs=c.createBiquadFilter();hs.type='peaking';hs.frequency.value=180;hs.gain.value=(1-edge)*6;
+ const g=c.createGain();g.gain.value=vel;s.connect(lp);lp.connect(hs);hs.connect(g);g.connect(dest);s.start(t);
+ // mallet thump
+ const o=c.createOscillator();o.frequency.setValueAtTime(140*(1-edge*.4),t);o.frequency.exponentialRampToValueAtTime(50,t+.12);const og=c.createGain();og.gain.setValueAtTime(.35*vel*(1-edge*.6)*(1.2-bright*.5),t);og.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(og);og.connect(dest);o.start(t);o.stop(t+.16);
+ return s;}
+function strikeBig(vel=.9,edge=.3){initAudio();undamp();const sz=SIZES[S.size],base=BIGBASE[S.type]*sz.f,br=BEATERS[S.beater].bright;ripple(edge,vel);
+ want(S.type,S.size,base).then(b=>play(ac,M.bus,b,vel,edge,br,ac.currentTime+.004));}
+function smallBase(i){const sc=SCALES[S.scale].s,oct=Math.floor(i/5),deg=sc[i%5];return 261.63*Math.pow(2,(deg+12*oct-12)/12);}
+function strikeSmall(i,vel=.85){initAudio();undamp();const br=BEATERS[S.beater].bright;want('boss','s',smallBase(i)).then(b=>play(ac,M.bus,b,vel*.8,.2,br,ac.currentTime+.004));flashSmall(i);}
+function damp(){if(!ac)return;const t=ac.currentTime;M.damp.gain.cancelScheduledValues(t);M.damp.gain.setValueAtTime(M.damp.gain.value,t);M.damp.gain.setTargetAtTime(0,t,.08);damped=true;}
+let damped=false;function undamp(){if(!damped||!ac)return;damped=false;const t=ac.currentTime;M.damp.gain.cancelScheduledValues(t);M.damp.gain.setValueAtTime(0,t);M.damp.gain.linearRampToValueAtTime(1,t+.005);}
+
+/* ---------- drawing the big gong ---------- */
+const cv=$('gong'),cx=cv.getContext('2d');let waves=[],shake=0;
+function ripple(edge,vel){waves.push({r0:edge,t:performance.now(),v:vel});shake=Math.min(1,shake+vel*.8);}
+function drawGong(){requestAnimationFrame(drawGong);const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);const R=Math.min(w,h)*.42,X=w/2,Y=h/2+10,now=performance.now();shake*=.97;
+ const sw=Math.sin(now/90)*shake*3;
+ // frame
+ cx.strokeStyle='#5a3a1a';cx.lineWidth=14;cx.beginPath();cx.moveTo(X-R*1.18,h);cx.lineTo(X-R*1.18,Y-R*1.12);cx.lineTo(X+R*1.18,Y-R*1.12);cx.lineTo(X+R*1.18,h);cx.stroke();
+ cx.strokeStyle='#c8a46a';cx.lineWidth=3;cx.beginPath();cx.moveTo(X-R*.35,Y-R*1.12);cx.lineTo(X-R*.3+sw,Y-R*.98);cx.moveTo(X+R*.35,Y-R*1.12);cx.lineTo(X+R*.3+sw,Y-R*.98);cx.stroke();
+ cx.save();cx.translate(sw,0);
+ const g=cx.createRadialGradient(X-R*.25,Y-R*.3,R*.05,X,Y,R);
+ if(S.type==='tam'){g.addColorStop(0,'#f4d58a');g.addColorStop(.5,'#c08a35');g.addColorStop(.92,'#8a5a1c');g.addColorStop(1,'#3d2408');}
+ else if(S.type==='opera'){g.addColorStop(0,'#ffe9a8');g.addColorStop(.6,'#d6a443');g.addColorStop(1,'#6b4310');}
+ else{g.addColorStop(0,'#f0cf7a');g.addColorStop(.7,'#a8762a');g.addColorStop(1,'#4a2c08');}
+ cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R,0,7);cx.fill();
+ cx.strokeStyle='#2a1604';cx.lineWidth=6;cx.stroke();
+ // hammer rings
+ cx.strokeStyle='rgba(60,30,5,.25)';cx.lineWidth=1;for(let k=.15;k<1;k+=.07){cx.beginPath();cx.arc(X,Y,R*k,0,7);cx.stroke();}
+ if(S.type==='boss'){const b=cx.createRadialGradient(X-R*.06,Y-R*.06,2,X,Y,R*.22);b.addColorStop(0,'#fff2c4');b.addColorStop(.6,'#c8922f');b.addColorStop(1,'#5a3a10');cx.fillStyle=b;cx.beginPath();cx.arc(X,Y,R*.2,0,7);cx.fill();}
+ if(S.type==='opera'){cx.strokeStyle='rgba(40,20,0,.5)';cx.lineWidth=4;cx.beginPath();cx.arc(X,Y,R*.55,0,7);cx.stroke();}
+ // ripples
+ waves=waves.filter(wv=>now-wv.t<2500);for(const wv of waves){const k=(now-wv.t)/2500;cx.strokeStyle=`rgba(255,240,200,${(1-k)*.5*wv.v})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,R*Math.min(1,k*1.1),0,7);cx.stroke();}
+ // glint
+ cx.fillStyle='rgba(255,255,255,'+(.08+shake*.2)+')';cx.beginPath();cx.ellipse(X-R*.35,Y-R*.4,R*.25,R*.1,-.6,0,7);cx.fill();
+ cx.restore();
+ cx.fillStyle='#b5a587';cx.font='13px system-ui';cx.textAlign='center';cx.fillText(TYPES[S.type].n+' · '+SIZES[S.size].n+(pending.size?'   (building gong sounds…)':''),X,h-10);
+ G={X,Y,R};}
+let G={X:0,Y:0,R:1};
+function edgeAt(e){const r=cv.getBoundingClientRect(),k=r.width/(cv.clientWidth||r.width)||1,x=(e.clientX-r.left)/k,y=(e.clientY-r.top)/k;const d=Math.hypot(x-G.X,y-G.Y)/G.R;return d;}
+let rollTimer=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const d=edgeAt(e);if(d>1.05)return;const edge=Math.min(1,d),vel=.6+.4*(1-Math.abs(edge-.4));strikeBig(vel,edge);
+ if(S.roll){clearInterval(rollTimer);let n=0;rollTimer=setInterval(()=>{n++;strikeBig(Math.min(.9,.25+n*.02),edge);},110);}});
+const endRoll=()=>{clearInterval(rollTimer);rollTimer=null;};cv.addEventListener('pointerup',endRoll);cv.addEventListener('pointercancel',endRoll);cv.addEventListener('pointerleave',endRoll);
+
+/* ---------- small tuned gongs ---------- */
+const SETKEYS=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon'];const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function buildSet(){$('set').innerHTML='';for(let i=0;i<10;i++){const f=smallBase(i),m=Math.round(69+12*Math.log2(f/440)),d=document.createElement('div');d.className='sg';d.dataset.i=i;
+ d.innerHTML='<span class="lk">'+SETKEYS[i].replace('Key','').replace('Semicolon',';')+'</span>'+NN[m%12]+(Math.floor(m/12)-1);d.onpointerdown=e=>{e.preventDefault();strikeSmall(i);};$('set').appendChild(d);}}
+function flashSmall(i){const el=document.querySelector('.sg[data-i="'+i+'"]');if(!el)return;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),130);}
+/* ---------- keys, controls, MIDI ---------- */
+let spaceDown=false;
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Escape'){damp();return;}
+ if(e.code==='Space'){e.preventDefault();if(e.repeat)return;spaceDown=true;strikeBig(.9,.25);if(S.roll){clearInterval(rollTimer);let n=0;rollTimer=setInterval(()=>{n++;strikeBig(Math.min(.9,.25+n*.02),.3);},110);}return;}
+ if(e.code==='KeyB'){if(!e.repeat)strikeBig(.85,.85);return;}
+ const i=SETKEYS.indexOf(e.code);if(i>=0&&!e.repeat){e.preventDefault();strikeSmall(i);}});
+window.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;endRoll();}});
+const mkSeg=(box,obj,key,after)=>Object.entries(obj).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.n;b.classList.toggle('on',S[key]===k);b.onclick=()=>{S[key]=k;$(box).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));after&&after();};$(box).appendChild(b);});
+mkSeg('types',TYPES,'type',()=>{strikeBig(.8,.35);});mkSeg('sizes',SIZES,'size',()=>{strikeBig(.8,.35);prewarm();});mkSeg('beaters',BEATERS,'beater');mkSeg('scales',SCALES,'scale',()=>{buildSet();prewarm();});
+['room','vol'].forEach(k=>$(k).oninput=()=>{S[k]=+$(k).value;applyMaster();});
+$('damp').onclick=damp;
+$('roll').onclick=()=>{S.roll=!S.roll;$('roll').classList.toggle('on',S.roll);$('roll').textContent='Roll: '+(S.roll?'on':'off');};
+$('midi').onclick=async()=>{const b=$('midi');if(!navigator.requestMIDIAccess){b.textContent='MIDI not supported here';return;}
+ try{const acc=await navigator.requestMIDIAccess();initAudio();let low=null;const hook=()=>{let n=0;acc.inputs.forEach(inp=>{n++;inp.onmidimessage=ev=>{const [st,d1,d2]=ev.data,cmd=st&0xf0;
+  if(cmd===0x90&&d2>0){if(d1<48){strikeBig(.4+.6*d2/127,d1<40?.25:.8);return;}const sc=SCALES[S.scale].s;const rel=d1-60;const oct=Math.floor(rel/12)+1,pc=((rel%12)+12)%12;
+   let best=0,bd=99;sc.forEach((s,k)=>{const dd=Math.abs(s-pc);if(dd<bd){bd=dd;best=k;}});const idx=Math.max(0,Math.min(9,oct*5+best));strikeSmall(idx,.4+.6*d2/127);}
+  else if(cmd===0xb0&&d1===64&&d2<64)damp();};});b.textContent=n?'MIDI: '+n+' connected':'No MIDI keyboard found';b.classList.toggle('on',n>0);};hook();acc.onstatechange=hook;}catch(err){b.textContent='MIDI blocked';}};
+/* ---------- demo ---------- */
+let demoT=[];const PAT=[[0,'big',.3],[1.2,0],[1.6,2],[2,4],[2.4,3],[2.8,1],[3.6,'big',.8],[4.4,5],[4.8,7],[5.2,9],[5.6,8],[6,6],[6.4,4],[7.2,'big',.25],[8,2],[8.2,4],[8.4,5],[8.8,0],[9.6,'roll']];
+function demo(){initAudio();const b=$('demo');if(demoT.length){demoT.forEach(clearTimeout);demoT=[];damp();b.classList.remove('on');b.innerHTML='&#9654; PLAY A DEMO';return;}
+ b.classList.add('on');b.innerHTML='&#9632; STOP';const beat=520;
+ PAT.forEach(([t,w,edge])=>{if(w==='big')demoT.push(setTimeout(()=>strikeBig(.9,edge),t*beat));else if(w==='roll'){for(let i=0;i<22;i++)demoT.push(setTimeout(()=>strikeBig(.2+i*.035,.35),t*beat+i*110));demoT.push(setTimeout(()=>strikeBig(1,.35),t*beat+22*110));}else demoT.push(setTimeout(()=>strikeSmall(w,.8),t*beat));});
+ demoT.push(setTimeout(()=>{demoT=[];b.classList.remove('on');b.innerHTML='&#9654; PLAY A DEMO';},9.6*beat+22*110+6000));}
+$('demo').onclick=demo;
+/* ---------- record + video for X ---------- */
+let rec=null,takeN=0;
+function wav(L,R,sr){const n=L.length,dv=new DataView(new ArrayBuffer(44+n*4));const w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i));};
+ w(0,'RIFF');dv.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*4,true);
+ let o=44;for(let i=0;i<n;i++)for(const ch of [L,R]){const x=Math.max(-1,Math.min(1,ch[i]));dv.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}return new Blob([dv],{type:'audio/wav'});}
+async function xvid(box,L,R,sr,name){const st=document.createElement('span');st.style.opacity='.85';box.appendChild(st);let ok=false;try{ok=!!(window.XVideo&&await window.XVideo.supported(sr));}catch(e){}
+ if(!ok){st.textContent='This browser cannot build an MP4 for X. Try Chrome on a computer.';return;}const max=Math.floor(139.5*sr);if(L.length>max){L=L.subarray(0,max);R=R.subarray(0,max);}st.textContent='Building MP4 for X... 0%';
+ try{const blob=await window.XVideo.make({L,R,sampleRate:sr,title:'GONG',subtitle:TYPES[S.type].n+'  |  lambright.com/gong',credit:'Wayne Lambright',style:'bars',theme:{bg:'#0f0c08',bg2:'#2c1f12',acc:'#e8b04b',title:'#f7efe0',text:'#b5a587'},onStatus:s=>st.textContent=s,onProgress:p=>st.textContent='Building MP4 for X... '+Math.round(p*100)+'%'});
+  st.textContent='';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.mp4';a.textContent='Download video for X (.mp4, '+Math.max(1,Math.round(blob.size/1024))+' KB)';box.appendChild(a);
+  const v=document.createElement('video');v.controls=true;v.src=a.href;v.style.cssText='display:block;max-width:100%;margin-top:6px;border-radius:8px;flex-basis:100%';box.appendChild(v);}catch(e){st.textContent='Could not build the MP4 ('+e.message+').';}}
+$('recBtn').onclick=()=>{initAudio();
+ if(!rec){const sp=ac.createScriptProcessor(4096,2,2),z=ac.createGain();z.gain.value=0;const L=[],R=[];let n=0;
+  sp.onaudioprocess=e=>{L.push(new Float32Array(e.inputBuffer.getChannelData(0)));R.push(new Float32Array(e.inputBuffer.getChannelData(1)));n+=e.inputBuffer.length;};
+  M.an.connect(sp);sp.connect(z);z.connect(ac.destination);rec={sp,L,R,sr:ac.sampleRate,tick:setInterval(()=>{const s=n/ac.sampleRate;$('recTime').textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');if(s>600)$('recBtn').click();},250)};
+  $('recBtn').innerHTML='&#9632; STOP';$('recBtn').classList.add('live');return;}
+ const r=rec;rec=null;clearInterval(r.tick);try{M.an.disconnect(r.sp);r.sp.disconnect();}catch(e){}r.sp.onaudioprocess=null;$('recBtn').innerHTML='&#9679; RECORD';$('recBtn').classList.remove('live');
+ const flat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Float32Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length;});return o;};
+ const L=flat(r.L),R=flat(r.R);if(L.length<r.sr*.3)return;const url=URL.createObjectURL(wav(L,R,r.sr)),d=document.createElement('div');d.className='take';
+ d.innerHTML=`<b>Take ${++takeN}</b> ${(L.length/r.sr).toFixed(1)} s <audio controls src="${url}"></audio><a href="${url}" download="gong-take-${takeN}.wav">Download WAV</a>`;
+ const xb=document.createElement('button');xb.className='xv';xb.textContent='Make video for X';const tn=takeN;xb.onclick=()=>{xb.remove();xvid(d,L,R,r.sr,'gong-take-'+tn);};d.appendChild(xb);$('takes').prepend(d);};
+buildSet();requestAnimationFrame(drawGong);
+/* build the current big gong and the tuned set in the background so the first hit is instant */
+function prewarm(){if(location.hash==='#selftest')return;let q=Promise.resolve();q=q.then(()=>want(S.type,S.size,BIGBASE[S.type]*SIZES[S.size].f));for(let i=0;i<10;i++)q=q.then(()=>want('boss','s',smallBase(i)));
+ Object.keys(TYPES).forEach(k=>{q=q.then(()=>want(k,S.size,BIGBASE[k]*SIZES[S.size].f));});}
+setTimeout(prewarm,300);
+
+/* ---------- self test (#selftest) ---------- */
+if(location.hash==='#selftest'){(async()=>{const out=[],ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
+ const show=()=>{const el=$('selftest');el.style.display='block';el.textContent=out.join('\n')+'\n'+out.filter(x=>x[0]==='P').length+'/'+out.length+' passed';document.title='SELFTEST '+out.filter(x=>x[0]==='P').length+'/'+out.length;};
+ ok(document.querySelectorAll('.sg').length===10,'10 tuned gongs drawn');
+ const f0=smallBase(0),f5=smallBase(5);ok(Math.abs(f5/f0-2)<1e-9,'tuned set: gong 6 is one octave above gong 1 ('+f0.toFixed(1)+' and '+f5.toFixed(1)+' Hz)');
+ for(const [k,label] of [['tam','Tam-tam'],['opera','Opera gong'],['boss','Bossed gong']]){const t0=performance.now();const [L]=render(44100,k,SIZES.m,BIGBASE[k],k==='tam'?3:2);
+  let e=0,bad=false;for(let i=0;i<L.length;i++){if(!Number.isFinite(L[i]))bad=true;e+=L[i]*L[i];}const rms=Math.sqrt(e/L.length);
+  ok(!bad&&rms>.02,label+': rendered '+(L.length/44100).toFixed(0)+' s in '+Math.round(performance.now()-t0)+' ms, rms '+rms.toFixed(3));
+  if(k==='tam'){const seg=(a,b)=>{let hf=0,tot=0;for(let i=a;i<b;i++){const d=L[i]-L[i-1];hf+=d*d;tot+=L[i]*L[i];}return hf/tot;};const early=seg(200,4410),late=seg(44100,52920);
+   ok(late>early,'tam-tam swell: the sound gets brighter after the hit (high/low ratio '+early.toFixed(3)+' then '+late.toFixed(3)+')');}
+  show();}
+ try{const t0=performance.now(),nb=await renderNative('tam','m',BIGBASE.tam);const d=nb.getChannelData(0);let e=0;for(let i=0;i<d.length;i+=4)e+=d[i]*d[i];ok(e>0&&nb.duration>8,'native tam-tam render: '+nb.duration.toFixed(1)+' s of sound built in '+Math.round(performance.now()-t0)+' ms');}catch(err){ok(false,'native render: '+err.message);}show();
+ const [B]=render(44100,'boss',SIZES.m,200,2);let best=0,bl=0;for(let lag=150;lag<300;lag++){let s=0;for(let i=0;i<8192;i++)s+=B[4410+i]*B[4410+i+lag];if(s>best){best=s;bl=lag;}}
+ ok(Math.abs(44100/bl-200)<4,'bossed gong tuned to 200 Hz sounds at '+(44100/bl).toFixed(1)+' Hz');show();})();}
+</script>
+<script>
+(function(){var KEY='lam-size',mode='auto',MODES={auto:1800,big:1400,huge:1100};try{mode=localStorage.getItem(KEY)||'auto';}catch(e){}
+ var wr=document.querySelector('.wrap'),bar=document.createElement('div');bar.className='sizebar';bar.innerHTML='<span>SCREEN SIZE:</span>';
+ [['auto','Auto'],['normal','Normal'],['big','Big'],['huge','Huge']].forEach(function(m){var b=document.createElement('button');b.textContent=m[1];b.dataset.m=m[0];b.onclick=function(){mode=m[0];try{localStorage.setItem(KEY,mode);}catch(e){}apply();};bar.appendChild(b);});
+ var fs=document.createElement('button');fs.textContent='⛶ FULL SCREEN';fs.onclick=function(){var d=document;if(d.fullscreenElement){d.exitFullscreen&&d.exitFullscreen();}else{var el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}};bar.appendChild(fs);
+ wr.insertBefore(bar,wr.firstChild);
+ function apply(){var w=document.documentElement.clientWidth,s=mode==='normal'?1:Math.max(1,w/(MODES[mode]||1800));s=Math.min(s,4);
+  if(s<=1.001){wr.style.transform='';wr.style.width='';wr.style.margin='';s=1;}else{wr.style.margin='0';wr.style.width=(w/s)+'px';wr.style.transform='scale('+s+')';}
+  window.__scale=s;[].forEach.call(bar.querySelectorAll('button[data-m]'),function(b){b.classList.toggle('on',b.dataset.m===mode);});
+  try{window.dispatchEvent(new Event('lamresize'));}catch(e){}}
+ window.addEventListener('resize',apply);document.addEventListener('fullscreenchange',apply);apply();})();
+</script>
+</body>
+</html>

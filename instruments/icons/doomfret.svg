@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="2" y="16" width="60" height="32" rx="4" fill="#2a1418" stroke="#2a1a0a" stroke-width="2.2" stroke-linejoin="round"/><rect x="6" y="16" width="5" height="32" fill="#e8e0d0" stroke="#2a1a0a" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="#c9ccd3" stroke-width="2"><line x1="22" y1="17" x2="22" y2="47"/><line x1="35" y1="17" x2="35" y2="47"/><line x1="47" y1="17" x2="47" y2="47"/><line x1="57" y1="17" x2="57" y2="47"/></g>
+<g fill="#ff3b3b"><rect x="25" y="28" width="7" height="7" transform="rotate(45 28.5 31.5)"/><rect x="48" y="28" width="7" height="7" transform="rotate(45 51.5 31.5)"/></g>
+<g stroke="#f1ead8" stroke-width="1.4"><line x1="2" y1="21" x2="62" y2="21"/><line x1="2" y1="26" x2="62" y2="26"/><line x1="2" y1="32" x2="62" y2="32"/><line x1="2" y1="38" x2="62" y2="38"/></g>
+<path d="M2 43 Q32 36 62 43" stroke="#ff3b3b" stroke-width="2.6" fill="none"/><circle cx="41" cy="43" r="4" fill="#ff3b3b"/>
+<path d="M10 8 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6" stroke="#ff3b3b" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M30 58 q6 -5 12 0" stroke="#ff9aa6" stroke-width="2" fill="none"/></svg>

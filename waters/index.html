@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall of Clocks and more - original pieces in a Roger Waters style</title>
+<style>
+:root{--acc:#ff9f1c;--dim:#b9aea0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2a1f1a,#0b0a0c 65%);color:#efe9e1;font:17px/1.5 system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:26px 18px 40px}
+h1{margin:0 0 4px;letter-spacing:.04em} h1 span{color:var(--acc)}
+p{color:var(--dim)} .card{background:#161214;border:1px solid #33292a;border-radius:12px;padding:14px 16px;margin:14px 0}
+.piece{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.piece h2{margin:0;font-size:1.15rem} .piece .d{flex:1 1 300px;color:var(--dim);font-size:.92rem} .piece .m{color:#8f857a;font-size:.8rem}
+button{font:inherit;background:var(--acc);color:#2a1700;border:1px solid #d98300;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:700;cursor:pointer}
+button.sec{background:#2a2426;color:#efe9e1;border-color:#4a3e40;font-weight:600} button:disabled{opacity:.55;cursor:wait}
+button.off{background:#ff5d4d;border-color:#c63a2c}
+label{display:flex;gap:10px;align-items:center;margin:8px 0;color:var(--dim)} input[type=range]{flex:1;accent-color:var(--acc);height:28px} select{font:inherit;background:#2a2426;color:#efe9e1;border:1px solid #4a3e40;border-radius:8px;padding:8px;min-height:40px}
+.tg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0} .tg label{margin:0;color:#efe9e1}
+canvas{width:100%;height:90px;background:#050607;border-radius:8px;display:block}
+.r{font-family:ui-monospace,Menlo,monospace;color:#37d67a;min-width:84px;text-align:right}
+.now{color:#37d67a;font-family:ui-monospace,Menlo,monospace;min-height:1.4em}
+</style></head><body><!--INSTR-NAV--><style>#inav{font:600 14px system-ui,Segoe UI,Roboto,sans-serif;background:#05060a;border-bottom:1px solid #2a2e3d;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:50}#inav b{color:#9aa3b5;font-weight:600;margin-right:4px}#inav a{color:#eef0f6;text-decoration:none;background:#1b1f2c;border:1px solid #3d4358;border-radius:8px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}#inav a:hover{background:#2b3250}#inav a.me{background:#ffb84d;color:#241400;border-color:#c98a1f}</style><nav id="inav"><b>Instruments:</b><a href="https://lambright.com/instruments/">All</a><a href="https://lambright.com/jam/">Jam Room</a><a href="https://lambright.com/drum/">Drum Machine</a><a href="https://lambright.com/drum/v2/">Drum v2</a><a href="https://lambright.com/synth/">Synth</a><a href="https://lambright.com/guitar/">Guitar</a><a href="https://lambright.com/bass/">Bass</a><a href="https://lambright.com/bassynth/">Bass Synth</a><a href="https://lambright.com/haunt/">Haunted Bass</a><a href="https://lambright.com/waters/">Waters Pieces</a><a href="https://lambright.com/tapepedal/">Tape Echo Pedal</a><a href="https://lambright.com/deeppit/">Deep Pit Fuzz</a><a href="https://lambright.com/granular/">Granular Looper</a><a href="https://lambright.com/metal/">Metal Noise Maker</a><a href="https://lambright.com/glow/">Studio Glow Preamp</a><a href="https://lambright.com/fuzz67/">Summer of '67 Fuzz</a><a href="https://lambright.com/crossroads/">Crossroads Overdrive</a><a href="https://lambright.com/unisynth/">Uni-Synth Kit</a><a href="https://lambright.com/modular/">Modular Synth</a><a href="https://lambright.com/doomfret/">Doom Fret</a><a href="https://lambright.com/pluckboard/">Pluckboard</a><a href="https://lambright.com/pentapoly/">Penta Poly</a><a href="https://lambright.com/fmsynth/">Orbit FM-4</a><a href="https://lambright.com/xylophone/">Xylophone</a><a href="https://lambright.com/gong/">Gong</a></nav><script>(function(){var p=location.pathname.replace(/index\.html$/,'');var m={'/drum/':0,'/drum/v2/':0,'/drum2/':0,'/synth/':0,'/guitar/':0,'/bass/':0,'/bassynth/':0,'/haunt/':0,'/waters/':0,'/tapepedal/':0,'/deeppit/':0,'/granular/':0,'/metal/':0,'/glow/':0,'/fuzz67/':0,'/crossroads/':0,'/unisynth/':0,'/modular/':0,'/doomfret/':0,'/pluckboard/':0,'/pentapoly/':0,'/fmsynth/':0,'/xylophone/':0,'/gong/':0,'/instruments/':0,'/jam/':0};var as=document.querySelectorAll('#inav a');for(var i=0;i<as.length;i++){var h=as[i].getAttribute('href').replace('https://lambright.com','');if(h===p||(p==='/drum2/'&&h==='/drum/v2/'))as[i].className='me';}})();</script><!--/INSTR-NAV--><main>
+<h1>WALL OF <span>CLOCKS</span> &nbsp;and more</h1>
+<p>Five original pieces I composed in the spirit of Roger Waters' bass-driven, heartbeat-and-clock soundscapes. Layers enter bar by bar: heartbeat and clocks, then bass, then pad and rhythm guitar, then a long fuzz-and-echo lead guitar. None of it is a recording or a copy of any real song. Use headphones.</p>
+
+<div class="card">
+  <div class="now" id="now">Pick a piece below and press Play.</div>
+  <label>Tempo <input id="bpm" type="range" min="50" max="160" value="116"><span class="r" id="bpmR"></span></label>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".7"><span class="r" id="volR"></span></label>
+  <label>Length <select id="bars"><option value="16">16 bars</option><option value="24" selected>24 bars</option><option value="32">32 bars</option><option value="48">48 bars</option></select><span style="color:#8f857a;font-size:.85rem">(used for the saved file; Play loops until you stop)</span></label>
+  <div class="tg" id="tg"></div>
+  <canvas id="sc" width="1200" height="90"></canvas>
+</div>
+<div id="list"></div>
+<p style="font-size:.88rem">"Video for X" builds the piece and a standard MP4 video (the title and a moving waveform with the sound; H.264 picture and AAC sound, the format X accepts), at most 2 minutes 20 seconds, then gives you a download button. "Save WAV" builds the whole piece offline with the layers you have ticked and downloads a stereo .wav file you can keep, share or load into any editor. It can take 10 to 60 seconds. The files are yours; they are original music made by this page.</p>
+
+<script src="../shared/mp4-muxer.min.js"></script><script src="../shared/xvideo.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const hz=m=>440*Math.pow(2,(m-69)/12);
+
+/* ===== the pieces (all original) ===== */
+const PIECES=[
+ {id:'clocks',name:'Wall of Clocks',desc:'7/4. Pulsing E-minor bass, heartbeat, ticking clocks, a soaring lead.',beats:7,bpm:116,sub:2,heart:true,ticks:true,acc:[0,4],shift:true,leadOff:true,
+  bass:[40,40,52,40,43,40,47, 40,40,52,40,45,43,40], chords:[[52,59,64,67],[48,55,60,64],[50,57,62,66],[52,59,64,67]], arp:[0,1,2,3,2,1,0,1,2,3,2,1,2,3],
+  lead:[[71,3.6],[67,2.7],[64,3.6],[66,2.2]]},
+ {id:'heart',name:'Hollow Heartbeat',desc:'4/4, slow. Low D-minor bass pulses under a lonely, bending guitar.',beats:4,bpm:72,sub:2,heart:true,ticks:true,acc:[0],
+  bass:[38,0,0,0,38,0,41,0], chords:[[50,57,62,65],[46,53,58,62],[53,57,60,65],[48,55,60,64]], arp:[0,-1,1,-1,2,-1,3,-1],
+  lead:[[69,3],[65,2.5],[62,3],[64,3]]},
+ {id:'hall',name:'Empty Hallway',desc:'6/8 rocking feel. Chiming arpeggios in A minor and a drifting lead.',beats:6,bpm:150,sub:1,heart:false,ticks:true,acc:[0,3],
+  bass:[45,0,0,45,0,52], chords:[[57,60,64,69],[53,57,60,65],[48,55,60,64],[55,59,62,67]], arp:[0,1,2,3,2,1],
+  lead:[[76,3],[72,3],[71,3],[69,6]]},
+ {id:'static',name:'Static',desc:'5/4. Nervous B-minor bass riff, ticking, a rising noise swell, a biting lead.',beats:5,bpm:100,sub:2,heart:true,ticks:true,acc:[0,3],swell:true,
+  bass:[47,47,0,47,50,0,47,0,52,50], chords:[[59,62,66,71],[55,59,62,67],[57,61,64,69],[59,62,66,71]], arp:[0,2,1,3,2,0,3,1,2,1],
+  lead:[[74,2],[78,1.5],[73,2],[71,3.5]]},
+ {id:'home',name:'Long Way Home',desc:'4/4 walking pace. E-minor to D, warm arpeggios and a singing solo.',beats:4,bpm:90,sub:2,heart:false,ticks:false,acc:[0],
+  bass:[40,0,40,40,0,47,0,43], chords:[[52,59,64,67],[55,59,62,67],[50,57,62,66],[45,57,61,64]], arp:[0,1,2,3,2,1,2,1],
+  lead:[[71,2],[74,1.5],[71,1],[69,3.5]]}
+];
+
+/* ===== audio engine: works with a live or an offline context ===== */
+function Engine(ctx,dest){
+  const E={}; const sr=ctx.sampleRate;
+  const master=ctx.createGain(); master.gain.value=1; E.master=master;
+  const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-9; lim.ratio.value=12; lim.attack.value=.002;
+  master.connect(lim); lim.connect(dest);
+  const bus=ctx.createGain(); bus.connect(master);
+  const dly=ctx.createDelay(2), fb=ctx.createGain(), fl=ctx.createBiquadFilter(), dw=ctx.createGain();
+  fl.type='lowpass'; fl.frequency.value=2600; fb.gain.value=.45; dw.gain.value=.34; dly.delayTime.value=.45;
+  bus.connect(dly); dly.connect(fl); fl.connect(fb); fb.connect(dly); dly.connect(dw); dw.connect(master);
+  const conv=ctx.createConvolver(), len=Math.floor(sr*3.2), ib=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){ const d=ib.getChannelData(c); let v=0; for(let i=0;i<len;i++){ const t=i/len; v+=((Math.random()*2-1)*Math.pow(1-t,2.6)-v)*(.5-.35*t); d[i]=v*1.8; } }
+  conv.buffer=ib; const rw=ctx.createGain(); rw.gain.value=.5; bus.connect(conv); conv.connect(rw); rw.connect(master);
+  const noise=ctx.createBuffer(1,sr,sr), nd=noise.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  function chorus(inp,out,mix){ const dry=ctx.createGain(); dry.gain.value=1-mix*.3; const wet=ctx.createGain(); wet.gain.value=mix;
+    [[.016,.4,.004],[.024,.55,.005]].forEach(p=>{ const d=ctx.createDelay(.1); d.delayTime.value=p[0]; const l=ctx.createOscillator(), lg=ctx.createGain(); l.frequency.value=p[1]; lg.gain.value=p[2]; l.connect(lg); lg.connect(d.delayTime); l.start(); inp.connect(d); d.connect(wet); });
+    inp.connect(dry); dry.connect(out); wet.connect(out); }
+  // lead chain: compressor -> fuzz -> tone -> chorus
+  const leadIn=ctx.createGain(), comp=ctx.createDynamicsCompressor(); comp.threshold.value=-34; comp.ratio.value=8; comp.attack.value=.004; comp.release.value=.3;
+  const pre=ctx.createGain(); pre.gain.value=28; const sh=ctx.createWaveShaper(); const cv=new Float32Array(2048); for(let i=0;i<2048;i++){ const x=i/1023.5-1; cv[i]=x>=0?Math.tanh(3*x):Math.tanh(2.3*x)*.92; } sh.curve=cv; sh.oversample='4x';
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3000; const lvl=ctx.createGain(); lvl.gain.value=.22;
+  leadIn.connect(comp); comp.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(lvl); chorus(lvl,bus,.35);
+  // clean chain
+  const cleanIn=ctx.createGain(); cleanIn.gain.value=.5; chorus(cleanIn,bus,.55);
+  E.setTempo=bpm=>{ dly.delayTime.value=60/bpm*.75; };
+  function env(g,t,a,peak,dec){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(.0008,t+a+dec); }
+  E.thump=(t,f0,peak)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(38,t+.12); env(g,t,.004,peak,.28); o.connect(g); g.connect(bus); o.start(t); o.stop(t+.35); };
+  E.tick=(t,acc)=>{ const s=ctx.createBufferSource(); s.buffer=noise; const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=acc?4200:3200; f.Q.value=8; const g=ctx.createGain(); env(g,t,.001,acc?.5:.28,.03); s.connect(f); f.connect(g); g.connect(bus); s.start(t,Math.random()*.5); s.stop(t+.06); };
+  E.bass=(t,m,len)=>{ const f=hz(m); [['sawtooth',.5],['square',.25]].forEach(x=>{ const o=ctx.createOscillator(); o.type=x[0]; o.frequency.value=f; const l=ctx.createBiquadFilter(); l.type='lowpass'; l.frequency.setValueAtTime(900,t); l.frequency.exponentialRampToValueAtTime(220,t+len); const g=ctx.createGain(); env(g,t,.006,x[1]*.55,len); o.connect(l); l.connect(g); g.connect(bus); o.start(t); o.stop(t+len+.1); }); };
+  E.pad=(t,notes,dur)=>{ notes.forEach(m=>[-7,7].forEach(dc=>{ const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=hz(m); o.detune.value=dc; const l=ctx.createBiquadFilter(); l.type='lowpass'; l.frequency.value=800; const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.035,t+dur*.35); g.gain.linearRampToValueAtTime(0,t+dur*1.1); o.connect(l); l.connect(g); g.connect(bus); o.start(t); o.stop(t+dur*1.2); })); };
+  E.swell=(t,dur)=>{ const s=ctx.createBufferSource(); s.buffer=noise; s.loop=true; const f=ctx.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.2; f.frequency.setValueAtTime(500,t); f.frequency.exponentialRampToValueAtTime(5000,t+dur); const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.07,t+dur*.9); g.gain.linearRampToValueAtTime(0,t+dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t+dur+.05); };
+  E.gtr=(t,m,dur,kind,bendUp)=>{ const f=hz(m), lead=kind==='lead';
+    const os=[['sawtooth',.55,0],['square',.16,4],['triangle',.12,-3]].map(x=>{ const o=ctx.createOscillator(); o.type=x[0]; o.frequency.value=f*(x[0]==='triangle'?2:1); o.detune.value=x[2]; return [o,x[1]]; });
+    const pk=ctx.createBiquadFilter(); pk.type='lowpass'; pk.frequency.value=lead?2600:3400; pk.Q.value=.9; const g=ctx.createGain();
+    if(lead){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.02); g.gain.setTargetAtTime(.7,t+.05,dur*.6); g.gain.setTargetAtTime(0,t+dur,.3);
+      if(bendUp) os.forEach(x=>{ x[0].detune.setValueAtTime(x[0].detune.value-200,t); x[0].detune.linearRampToValueAtTime(x[0].detune.value,t+.35); });
+      const lf=ctx.createOscillator(), lg=ctx.createGain(); lf.frequency.value=5.2; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(24,t+dur*.6); lf.connect(lg); os.forEach(x=>lg.connect(x[0].detune)); lf.start(t); lf.stop(t+dur+1.5); }
+    else { env(g,t,.004,.8,Math.max(.25,dur)); }
+    os.forEach(x=>{ const gg=ctx.createGain(); gg.gain.value=x[1]; x[0].connect(gg); gg.connect(pk); x[0].start(t); x[0].stop(t+dur+(lead?1.8:.3)); });
+    pk.connect(g); g.connect(lead?leadIn:cleanIn); };
+  return E;
+}
+
+/* ===== one bar of a piece ===== */
+function playBar(E,p,t,b,bpm,o){
+  const q=60/bpm, slots=p.bass.length, slot=q*p.beats/slots, chord=p.chords[b%4];
+  if(o.heart&&p.heart){ E.thump(t,70,.9); E.thump(t+q*.45,60,.6); if(b>=1&&p.beats>=5) E.thump(t+q*(p.beats-3.5),66,.5); }
+  if(o.heart&&p.ticks) for(let i=0;i<p.beats;i++) E.tick(t+i*q,p.acc.includes(i));
+  if(o.bass&&b>=2) for(let i=0;i<slots;i++){ const n=p.bass[i]; if(n) E.bass(t+i*slot,n+((p.shift&&i<=9)?(b%4===1?-4:b%4===2?-2:0):0),slot*.9); }
+  if(o.pad&&b>=4) E.pad(t,chord,q*p.beats);
+  if(o.rhythm&&b>=4&&p.arp) for(let i=0;i<slots;i++){ const k=p.arp[i]; if(k>=0) E.gtr(t+i*slot,chord[k]+12,slot*1.8,'clean'); }
+  if(o.lead&&b>=6){ const L=p.lead[(b-6)%4]; E.gtr(t+((p.leadOff&&b%2)?q:0),L[0],L[1]*q*(p.leadOff?1:1),'lead',b%2===0); }
+  if(o.heart&&p.swell&&b>=8) E.swell(t,q*p.beats);
+}
+
+/* ===== UI ===== */
+const TOG=[['heart','Heartbeat and clocks'],['bass','Bass'],['pad','Pad'],['rhythm','Rhythm guitar'],['lead','Lead guitar']];
+const opts={heart:true,bass:true,pad:true,rhythm:true,lead:true};
+TOG.forEach(t=>{ const l=document.createElement('label'); l.innerHTML='<input type="checkbox" checked> '+t[1]; l.firstChild.onchange=e=>{ opts[t[0]]=e.target.checked; }; $('tg').appendChild(l); });
+let cur=null;
+const list=$('list');
+PIECES.forEach((p,i)=>{ const d=document.createElement('div'); d.className='card piece';
+  d.innerHTML='<div><h2>'+(i+1)+'. '+p.name+'</h2><div class="m">'+p.beats+' beats per bar, about '+p.bpm+' BPM</div></div><div class="d">'+p.desc+'</div>'+
+   '<button data-a="play">&#9654; Play</button><button class="sec" data-a="save">Save WAV</button><button class="sec" data-a="vid">Video for X</button><div data-a="out" style="flex:1 1 100%"></div>';
+  d.querySelector('[data-a=play]').onclick=()=>toggle(p,d); d.querySelector('[data-a=save]').onclick=e=>saveWav(p,e.target); d.querySelector('[data-a=vid]').onclick=e=>videoFor(p,d,e.target); list.appendChild(d); p._el=d; });
+
+let ctx=null, E=null, analyser=null, timer=null, playing=null, bar=0, next=0;
+function liveInit(){ if(ctx){ ctx.resume(); return; } ctx=new (window.AudioContext||window.webkitAudioContext)(); analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.connect(ctx.destination); }
+function stop(){ if(vrec&&!vrec.ending){ endRec(); return; } if(timer) clearInterval(timer); timer=null; if(E){ E.master.gain.setTargetAtTime(0,ctx.currentTime,.05); } playing=null; PIECES.forEach(p=>{ const b=p._el.querySelector('[data-a=play]'); b.innerHTML='&#9654; Play'; b.classList.remove('off'); }); $('now').textContent='Stopped.'; }
+function toggle(p,el){ if(playing===p){ stop(); return; } if(playing) stop(); liveInit();
+  E=Engine(ctx,analyser); E.master.gain.value=+$('vol').value; $('bpm').value=p.bpm; syncBpm(); E.setTempo(+$('bpm').value);
+  playing=p; bar=0; next=ctx.currentTime+.15; sched();
+  timer=setInterval(sched,100); const b=el.querySelector('[data-a=play]'); b.innerHTML='&#9632; Stop'; b.classList.add('off'); }
+function sched(){ if(!playing) return; const bpm=+$('bpm').value; E.setTempo(bpm); while(next<ctx.currentTime+.4){ playBar(E,playing,next,bar,bpm,opts); next+=60/bpm*playing.beats; bar++; }
+  const lay=bar<2?'heartbeat and clocks':bar<4?'+ bass':bar<6?'+ pad and rhythm guitar':'+ lead guitar'; $('now').textContent='Playing "'+playing.name+'" - bar '+bar+' - '+lay; }
+function syncBpm(){ $('bpmR').textContent=$('bpm').value+' BPM'; }
+$('bpm').oninput=()=>{ syncBpm(); }; syncBpm();
+$('vol').oninput=()=>{ $('volR').textContent=Math.round($('vol').value*100)+'%'; if(E) E.master.gain.value=+$('vol').value; }; $('vol').oninput();
+
+/* ===== offline render + WAV download ===== */
+function wavBlob(buf){ const ch=buf.numberOfChannels, n=buf.length, sr=buf.sampleRate, data=new DataView(new ArrayBuffer(44+n*ch*2));
+  const w=(o,s)=>{ for(let i=0;i<s.length;i++) data.setUint8(o+i,s.charCodeAt(i)); };
+  w(0,'RIFF'); data.setUint32(4,36+n*ch*2,true); w(8,'WAVE'); w(12,'fmt '); data.setUint32(16,16,true); data.setUint16(20,1,true); data.setUint16(22,ch,true); data.setUint32(24,sr,true); data.setUint32(28,sr*ch*2,true); data.setUint16(32,ch*2,true); data.setUint16(34,16,true); w(36,'data'); data.setUint32(40,n*ch*2,true);
+  const chd=[]; for(let c=0;c<ch;c++) chd.push(buf.getChannelData(c)); let o=44;
+  for(let i=0;i<n;i++) for(let c=0;c<ch;c++){ const s=Math.max(-1,Math.min(1,chd[c][i])); data.setInt16(o,s<0?s*32768:s*32767,true); o+=2; }
+  return new Blob([data],{type:'audio/wav'}); }
+async function saveWav(p,btn){
+  const old=btn.textContent; btn.disabled=true; btn.textContent='Rendering...';
+  try{ const bpm=(playing===p)?+$('bpm').value:p.bpm, bars=+$('bars').value, bs=60/bpm*p.beats, total=bars*bs+5, sr=44100;
+    const oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,Math.ceil(total*sr),sr);
+    const e=Engine(oc,oc.destination); e.master.gain.value=+$('vol').value*1.0; e.setTempo(bpm);
+    for(let b=0;b<bars;b++) playBar(e,p,.1+b*bs,b,bpm,opts);
+    const buf=await oc.startRendering(); const a=document.createElement('a'); a.href=URL.createObjectURL(wavBlob(buf));
+    a.download=p.name.replace(/[^A-Za-z0-9]+/g,'-')+'-'+bpm+'bpm.wav'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    btn.textContent='Saved!'; setTimeout(()=>{ btn.textContent=old; btn.disabled=false; },1800);
+  }catch(err){ btn.textContent='Could not render'; setTimeout(()=>{ btn.textContent=old; btn.disabled=false; },2500); console.error(err); }
+}
+
+/* ===== video for X (MP4 when the browser can make it) ===== */
+let vrec=null, msd=null;
+const vcan=document.createElement('canvas'); vcan.width=1280; vcan.height=720; const vx=vcan.getContext('2d');
+function pickMime(){ if(typeof MediaRecorder==='undefined') return ''; const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']; for(const m of L){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} } return ''; }
+function drawVid(){ if(!vrec) return; const t=(Date.now()-vrec.t0)/1000; const g=vx.createRadialGradient(640,0,50,640,0,900); g.addColorStop(0,'#2a1f1a'); g.addColorStop(1,'#0b0a0c'); vx.fillStyle=g; vx.fillRect(0,0,1280,720);
+  vx.fillStyle='#ff9f1c'; vx.font='bold 66px Georgia,serif'; vx.fillText(vrec.p.name,60,120);
+  vx.fillStyle='#b9aea0'; vx.font='28px sans-serif'; vx.fillText('An original piece in the spirit of Roger Waters  |  lambright.com/waters',60,172);
+  if(analyser){ const d=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d); vx.strokeStyle='#ff9f1c'; vx.lineWidth=4; vx.beginPath(); for(let x=0;x<1280;x++){ const y=430-d[Math.floor(x/1280*d.length)]*300; x?vx.lineTo(x,y):vx.moveTo(x,y); } vx.stroke(); }
+  vx.fillStyle='#37d67a'; vx.font='26px monospace'; vx.fillText('bar '+bar+'   '+Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2),60,680);
+  vx.fillStyle='#8f857a'; vx.font='22px sans-serif'; vx.fillText('Wayne Lambright',1060,680); }
+function videoRealtime(p,el,btn){
+  if(vrec){ return; } const mime=pickMime(); const out=el.querySelector('[data-a=out]');
+  if(!mime||!vcan.captureStream){ out.textContent='This browser cannot record video. Use Save WAV instead.'; return; }
+  if(playing) stop(); liveInit(); if(!msd){ if(!ctx.createMediaStreamDestination){ out.textContent='This browser cannot capture the sound for video.'; return; } msd=ctx.createMediaStreamDestination(); analyser.connect(msd); }
+  let bars=+$('bars').value; const bs=60/p.bpm*p.beats; let note=''; while(bars*bs+3>138&&bars>4){ bars-=4; } if(bars!==+$('bars').value) note=' Shortened to '+bars+' bars to fit X\'s 2:20 limit.';
+  const chunks=[]; let mr; try{ mr=new MediaRecorder(new MediaStream(vcan.captureStream(30).getVideoTracks().concat(msd.stream.getAudioTracks())),{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:192000}); }catch(e){ out.textContent='Could not start the video recorder: '+e.message; return; }
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  const ext=mime.indexOf('mp4')>=0?'mp4':'webm';
+  vrec={p,el,btn,mr,t0:Date.now(),ending:false};
+  btn.disabled=true; btn.textContent='Recording...';
+  out.innerHTML='<p style="margin:8px 0">'+(ext==='mp4'?'Recording an MP4 video, ready for X.':'Recording a WebM video. X may refuse WebM: if so, convert it to MP4 first with a free online converter.')+note+' Let it play to the end (about '+Math.round(bars*bs+3)+' seconds), or press Stop to end early.</p>';
+  mr.onstop=()=>{ const blob=new Blob(chunks,{type:mime.split(';')[0]}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=p.name.replace(/[^A-Za-z0-9]+/g,'-')+'.'+ext; a.textContent='Download video for X (.'+ext+', '+Math.max(1,Math.round(blob.size/1024))+' KB)';
+    a.style.cssText='display:inline-block;background:#ff9f1c;color:#2a1700;font-weight:700;border-radius:10px;padding:10px 18px;text-decoration:none;margin:6px 0';
+    const v=document.createElement('video'); v.controls=true; v.src=a.href; v.style.cssText='display:block;max-width:100%;margin-top:8px;border-radius:8px';
+    out.innerHTML=''; out.appendChild(a); out.appendChild(v); };
+  mr.start(1000); toggle(p,el); vrec.timer=setTimeout(endRec,(bars*bs+3)*1000); }
+async function xvid(box,L,R,sr,opt,name,fallback){
+ const st=document.createElement('span');st.style.cssText='margin-left:8px;opacity:.85;font-size:.9rem';box.appendChild(st);
+ let ok=false;try{ok=!!(window.XVideo&&await window.XVideo.supported(sr));}catch(e){}
+ if(!ok){if(fallback)fallback();else st.textContent='This browser cannot build an MP4 for X. Try Chrome on a computer.';return;}
+ st.textContent='Building MP4 for X... 0%';
+ try{const blob=await window.XVideo.make(Object.assign({L:L,R:R,sampleRate:sr,onProgress:function(p){st.textContent='Building MP4 for X... '+Math.round(p*100)+'%';}},opt));
+  st.textContent='';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.mp4';a.className='btn';a.textContent='Download video for X (.mp4, '+Math.max(1,Math.round(blob.size/1024))+' KB)';a.style.background=opt.theme.acc;a.style.color='#000';a.style.fontWeight='700';box.appendChild(a);
+  const v=document.createElement('video');v.controls=true;v.src=a.href;v.style.cssText='display:block;max-width:100%;margin-top:8px;border-radius:8px';box.appendChild(v);}
+ catch(e){st.textContent='Could not build the MP4 ('+e.message+').';if(fallback)fallback();}}
+
+async function videoFor(p,el,btn){ if(vrec) return; let ok=false; try{ ok=!!(window.XVideo&&await window.XVideo.supported(44100)); }catch(e){}
+  if(!ok) return videoRealtime(p,el,btn);
+  const out=el.querySelector('[data-a=out]'); out.innerHTML=''; btn.disabled=true; btn.textContent='Building...';
+  try{ const bpm=(playing===p)?+$('bpm').value:p.bpm, bs=60/bpm*p.beats; let bars=+$('bars').value; while(bars*bs+5>139&&bars>4) bars-=4;
+    const total=bars*bs+5, sr=44100, oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,Math.ceil(total*sr),sr);
+    const e=Engine(oc,oc.destination); e.master.gain.value=+$('vol').value*1.0; e.setTempo(bpm); for(let b=0;b<bars;b++) playBar(e,p,.1+b*bs,b,bpm,opts);
+    const buf=await oc.startRendering();
+    await xvid(out,buf.getChannelData(0),buf.getChannelData(1),sr,{title:p.name,subtitle:'An original piece in the spirit of Roger Waters  |  lambright.com/waters',credit:'Wayne Lambright',style:'wave',theme:{bg:'#0b0a0c',bg2:'#2a1f1a',acc:'#ff9f1c',title:'#ff9f1c',text:'#b9aea0',titleFont:'bold 60px Georgia,serif'}},p.name.replace(/[^A-Za-z0-9]+/g,'-'),null);
+    if(bars!==+$('bars').value){ const n=document.createElement('p'); n.textContent='Shortened to '+bars+' bars to fit X\'s 2:20 limit.'; out.appendChild(n); }
+  }catch(err){ out.textContent='Could not build the video: '+err.message; }
+  btn.disabled=false; btn.textContent='Video for X'; }
+function endRec(){ if(!vrec) return; const r=vrec; r.ending=true; clearTimeout(r.timer); try{ r.mr.stop(); }catch(e){} stop(); vrec=null; r.btn.disabled=false; r.btn.textContent='Video for X'; }
+
+const sc=$('sc'), cx=sc.getContext('2d');
+(function f(){ const W=sc.width,H=sc.height; cx.fillStyle='#050607'; cx.fillRect(0,0,W,H); cx.strokeStyle='#ff9f1c'; cx.lineWidth=2; cx.beginPath();
+  if(analyser&&playing){ const d=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d); for(let x=0;x<W;x++){ const y=H/2-d[Math.floor(x/W*d.length)]*H*.9; x?cx.lineTo(x,y):cx.moveTo(x,y); } } else { cx.moveTo(0,H/2); cx.lineTo(W,H/2); }
+  cx.stroke(); if(vrec) drawVid(); requestAnimationFrame(f); })();
+})();
+</script></main></body></html>

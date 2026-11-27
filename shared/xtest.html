@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MP4 test</title></head><body style="font:18px system-ui;padding:16px;background:#111;color:#eee"><h2>MP4 for X: browser test</h2><p>This makes a 3-second test video (a 110 Hz tone with a glowing ring) in the format X accepts. When it says DONE, download it and try uploading it to X.</p><pre id="o">start</pre><p id="dl"></p>
+<script src="mp4-muxer.min.js"></script><script src="xvideo.js"></script>
+<script>
+(async()=>{const o=document.getElementById('o');try{
+ const sr=48000,n=sr*3,L=new Float32Array(n);for(let i=0;i<n;i++)L[i]=Math.sin(i*2*Math.PI*110/sr)*.5;
+ o.textContent='VE '+(typeof VideoEncoder)+' AE '+(typeof AudioEncoder);
+ const sup=await XVideo.supported(sr);o.textContent+=' supported='+sup;
+ if(sup){const b=await XVideo.make({L,R:L,sampleRate:sr,title:'TEST',subtitle:'x',credit:'c',style:'ring',theme:{acc:'#fff'}});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="x-test.mp4";a.textContent="Download x-test.mp4";a.style.fontSize="20px";document.getElementById("dl").appendChild(a);const u=new Uint8Array(await b.arrayBuffer());o.textContent+=' size='+b.size+' head='+String.fromCharCode(...u.slice(4,8))+' moovFirst='+(new TextDecoder().decode(u.slice(0,4000)).indexOf('moov')>=0);}
+}catch(e){o.textContent+=' ERR '+e.message;}o.textContent+=' DONE';})();
+</script></body></html>
